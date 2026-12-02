@@ -73,6 +73,20 @@ Keep the `/data` volume across restarts — it holds the bundled Postgres databa
 
 Timeframe imports each Home Assistant calendar event's title, start and end times, description, location, and UID, together with its calendar's icon and entity ID. Additional Home Assistant fields, such as event status, are ignored.
 
+## Device entities in Home Assistant
+
+Timeframe adds an entity to Home Assistant for each paired display's battery, charging state, Wi-Fi signal and last check-in, so you can graph them, show them on a dashboard or alert on a low battery. They are named after the device; a device called "Kitchen" gets:
+
+| Entity | State |
+| --- | --- |
+| `sensor.timeframe_kitchen_battery` | Battery level in % (with `low_battery_warning`, `device_model` and `firmware_version` attributes) |
+| `binary_sensor.timeframe_kitchen_charging` | On while charging |
+| `sensor.timeframe_kitchen_signal_strength` | Wi-Fi signal in dBm |
+| `sensor.timeframe_kitchen_last_seen` | When the device last checked in |
+| `binary_sensor.timeframe_kitchen_online` | Off once the device hasn't checked in for an hour |
+
+Battery and signal entities only appear for devices that report them (TRMNL and reTerminal displays). The entities are updated every minute. They have no unique ID, so they can't be renamed or given an area in the Home Assistant UI, and after Home Assistant restarts they take up to a minute to come back. Renaming or removing a device in Timeframe removes its old entities.
+
 ## Configuration
 
 The following entities can be created in Home Assistant to customize behavior. Icon names are from [Material Design Icons](https://pictogrammers.com/library/mdi/) (without the `mdi-` prefix).

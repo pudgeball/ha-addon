@@ -1,3 +1,8 @@
+## [2.23.0] - 2026-12-01
+
+### Added
+- Each paired display now shows up in Home Assistant as entities: battery level, charging, Wi-Fi signal, last check-in, and online/offline. A device named "Kitchen" gets `sensor.timeframe_kitchen_battery` and so on, updated every minute. This replaces the battery tracking the TRMNL integration gave before devices talked to the add-on directly. Renaming or removing a device removes its old entities
+
 ## [2.22.2] - 2026-11-14
 
 ### Fixed
