@@ -58,6 +58,12 @@ scheduler.every "1m" do
   timers["1m broadcast_mira (weather)"].run { DeviceBroadcaster.broadcast_all_mira_devices }
 end
 
+# Each device's battery, charging, signal and last check-in, as Home Assistant
+# entities (see HomeAssistantDeviceSensors).
+scheduler.every "1m" do
+  timers["1m publish_device_sensors"].run { HomeAssistantDeviceSensors.new.publish! }
+end
+
 # The uptime heartbeat: one row per minute, on the minute (see UptimeCheck).
 scheduler.cron "* * * * *" do
   timers["1m record_uptime"].run { RecordUptimeJob.record! }
