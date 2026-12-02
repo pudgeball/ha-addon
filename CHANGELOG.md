@@ -1,3 +1,8 @@
+## [2.24.1] - 2026-12-01
+
+### Changed
+- The add-on log now says which version started, and lists the device entities sent to Home Assistant when the add-on starts and whenever that list changes. If Home Assistant turns one down, the log names the entity and Home Assistant's answer. Before, a rejected update left nothing in the log
+
 ## [2.24.0] - 2026-12-01
 
 ### Added
