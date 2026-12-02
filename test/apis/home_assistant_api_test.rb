@@ -51,6 +51,33 @@ class HomeAssistantApiTest < Minitest::Test
     end
   end
 
+  def test_set_state_posts_the_state_and_attributes
+    api = HomeAssistantApi.new(TimeframeConfig.new(home_assistant_token: "t", home_assistant_url: "http://ha"))
+    calls = []
+    fake = ->(url, **opts) { calls << [url, opts] and Struct.new(:code).new(201) }
+    HTTParty.stub :post, fake do
+      assert api.set_state("sensor.timeframe_kitchen_battery", 76, {unit_of_measurement: "%"})
+    end
+    url, opts = calls.first
+    assert_equal "http://ha/api/states/sensor.timeframe_kitchen_battery", url
+    assert_equal({"state" => 76, "attributes" => {"unit_of_measurement" => "%"}}, JSON.parse(opts[:body]))
+  end
+
+  def test_set_state_reports_a_failure
+    HTTParty.stub :post, Struct.new(:code).new(401) do
+      refute HomeAssistantApi.new.set_state("sensor.x", 1)
+    end
+  end
+
+  def test_remove_state
+    api = HomeAssistantApi.new
+    [[200, true], [404, true], [500, false]].each do |code, expected|
+      HTTParty.stub :delete, Struct.new(:code).new(code) do
+        assert_equal expected, api.remove_state("sensor.x"), "HTTP #{code}"
+      end
+    end
+  end
+
   def test_watched_entity_ids
     states = [
       {"entity_id" => "sensor.timeframe_top_left_door"},

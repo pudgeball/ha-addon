@@ -77,6 +77,25 @@ class HomeAssistantApi
     save_domain(STATES_DOMAIN, states)
   end
 
+  # Creates or updates an entity's state in Home Assistant. Entities written
+  # this way have no unique ID and live until Home Assistant restarts, so the
+  # caller re-sends them regularly. Returns true when Home Assistant took it.
+  def set_state(entity_id, state, attributes = {})
+    response = HTTParty.post(
+      "#{home_assistant_base_url}/api/states/#{entity_id}",
+      headers: headers,
+      body: {state: state, attributes: attributes}.to_json
+    )
+    [200, 201].include?(response.code)
+  end
+
+  # Removes an entity set_state created. A 404 (already gone, e.g. after a
+  # Home Assistant restart) counts as removed.
+  def remove_state(entity_id)
+    response = HTTParty.delete("#{home_assistant_base_url}/api/states/#{entity_id}", headers: headers)
+    [200, 404].include?(response.code)
+  end
+
   def states_healthy?
     fetched = states_last_fetched_at
     return false unless fetched
