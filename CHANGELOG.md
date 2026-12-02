@@ -1,3 +1,16 @@
+## [2.24.0] - 2026-12-01
+
+### Added
+- Events with "playdate" in the title get a teddy-bear icon, and "Blossoms of Light" events get string lights
+
+### Fixed
+- `timeframe-` tokens (title, icon, countdown and the rest) are found in HTML calendar descriptions, one per line, and the rest of the description's notes are left alone
+- Precipitation icons stay on the same line as their amounts instead of wrapping apart
+- A screenshot that fails is retried again instead of being skipped until the next scheduled capture
+
+### Changed
+- Updated to Ruby 4.0.10 and newer Rails and gem versions (from upstream timeframe/ha-addon)
+
 ## [2.23.0] - 2026-12-01
 
 ### Added

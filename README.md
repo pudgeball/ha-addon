@@ -488,6 +488,8 @@ solar-power,UV >4 but low solar output!
 
 You can customize how an individual calendar event renders by adding one or more tokens to its **description**. Tokens are usually placed on their own line and are stripped from any text shown on the display. Icon names come from [Material Design Icons](https://pictogrammers.com/library/mdi/) (without the `mdi-` prefix).
 
+HTML descriptions are supported: line breaks and separate paragraphs or blocks delimit token values, inline formatting is ignored, and HTML entities are decoded when reading tokens. Tokens in HTML attributes, scripts, or styles are ignored. The first matching value wins, including locally customized values prepended to the description. Removing tokens preserves surrounding notes and rich formatting.
+
 | Token | Description |
 |---|---|
 | `timeframe-omit` | Hides this event from the display. |
@@ -495,7 +497,7 @@ You can customize how an individual calendar event renders by adding one or more
 | `timeframe-title:TEXT` | Overrides the displayed title without changing the real event title. |
 | `timeframe-only:TOKENS` | Shows the event only on the listed devices. `TOKENS` is a comma-separated list of device names or ids, e.g. `timeframe-only:Kitchen, 12`. |
 | `timeframe-banner` (or `#banner`) | Shows the event as a full-width banner while it is active (see below). |
-| `timeframe-countdown:N` | Adds an all-day "(in Xd)" reminder on each of the `N` days leading up to the event (never on/after the event day). `N` is a positive number (up to 999). Honored by the hosted Timeframe app. |
+| `timeframe-countdown:N` | Adds an all-day "(in Xd)" reminder on each of the `N` days leading up to the event (never on/after the event day). `N` is a positive number (up to 999). |
 
 A recurring event whose title ends with a four-digit year in parentheses, e.g. `Ada (1990)`, renders that year as an elapsed count (`Ada (35)`) — this is how birthdays and anniversaries show an age.
 
@@ -527,13 +529,30 @@ Create `config/timeframe.yml` from `config/timeframe.yml.example` with your sett
 
 ### Setup
 
-1) `bundle install`
-2) `bin/rails s`
-3) Visit [http://localhost:3000](http://localhost:3000)
+Use Ruby 4.0.10 and RubyGems/Bundler 4.1.0. The app and engine lockfiles pin Rails
+8.1.4.1 and the other gem dependencies, including the Linux deployment platforms.
+
+1) `mise install`
+2) `mise exec -- gem update --system 4.1.0`
+3) `mise exec -- bundle install`
+4) `mise exec -- bin/rails s`
+5) Visit [http://localhost:3000](http://localhost:3000)
+
+To update dependencies, run `mise exec -- bundle update --all` from both the
+repository root and `engine/`, and commit both lockfiles.
 
 ### Testing
 
-`bin/rails test`
+`mise exec -- bundle exec rake test` runs the add-on and shared engine tests.
+Run the standalone engine suite with `cd engine && mise exec -- bundle exec rake test`.
+System tests use headless Chrome through Cuprite. Set `BROWSER_PATH` to the Chrome
+executable to override automatic discovery, and set
+`TIMEFRAME_HOME_ASSISTANT_TOKEN=ci-test-token` to use the recorded Home Assistant fixtures.
+Visual baselines use separate macOS (`test/fixtures/visual/macos`) and Linux
+(`test/fixtures/visual`) screenshots because font rendering differs between platforms.
+Regenerate the current platform's baselines with
+`UPDATE_VISUALS=1 TIMEFRAME_HOME_ASSISTANT_TOKEN=ci-test-token mise exec -- bundle exec rake test`.
+Missing baselines fail the test rather than being created automatically.
 
 ## Releases
 
