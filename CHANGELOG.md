@@ -1,3 +1,17 @@
+## [2.24.2] - 2026-12-12
+
+### Changed
+- The add-on log now says which version started, and lists the device entities sent to Home Assistant when the add-on starts and whenever that list changes. If Home Assistant turns one down, the log names the entity and Home Assistant's answer. Before, a rejected update left nothing in the log
+
+## [2.24.1] - 2026-12-12
+
+### Fixed
+- The wind gust icon stays on the same line as its speed instead of wrapping apart
+- Confirming a device name that contains an apostrophe works again
+
+### Changed
+- Synced with upstream timeframe/ha-addon, including newer rack, addressable and websocket-driver gems and engine support for the Apple Watch app (paired through timeframe.app, so it isn't offered when adding a device here)
+
 ## [2.24.0] - 2026-12-01
 
 ### Added

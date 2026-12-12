@@ -15,9 +15,12 @@ class HomeAssistantDeviceSensorsTest < ActiveSupport::TestCase
       @removed = []
     end
 
+    Response = Struct.new(:code, :body)
+
     def set_state(entity_id, state, attributes)
       @set[entity_id] = {state:, attributes:}
-      @set_ok.respond_to?(:call) ? @set_ok.call(entity_id) : @set_ok
+      ok = @set_ok.respond_to?(:call) ? @set_ok.call(entity_id) : @set_ok
+      ok ? Response.new(201, "{}") : Response.new(400, "{\"message\": \"Invalid state\"}")
     end
 
     def remove_state(entity_id)
@@ -30,6 +33,8 @@ class HomeAssistantDeviceSensorsTest < ActiveSupport::TestCase
     Device.destroy_all
     PendingDevice.destroy_all
     @store = ActiveSupport::Cache::MemoryStore.new
+    @log = StringIO.new
+    HomeAssistantDeviceSensors.last_logged = nil
   end
 
   def create_device(**attrs)
@@ -48,7 +53,7 @@ class HomeAssistantDeviceSensorsTest < ActiveSupport::TestCase
   end
 
   def publish(api)
-    HomeAssistantDeviceSensors.new(api:, store: @store, now: NOW).publish!
+    HomeAssistantDeviceSensors.new(api:, store: @store, now: NOW, logger: Logger.new(@log)).publish!
   end
 
   test "publishes battery, charging, signal, last seen and online for a device" do
@@ -165,5 +170,31 @@ class HomeAssistantDeviceSensorsTest < ActiveSupport::TestCase
 
     refute_includes published, "sensor.timeframe_kitchen_battery"
     assert_empty failing.removed
+  end
+
+  test "logs what it publishes once, and again when that changes" do
+    device = create_device
+    publish(FakeApi.new)
+    publish(FakeApi.new)
+
+    assert_equal 1, @log.string.scan("Publishing 5 entities to Home Assistant").size
+    assert_includes @log.string, "sensor.timeframe_kitchen_battery, binary_sensor.timeframe_kitchen_charging"
+
+    device.update!(rssi: nil)
+    publish(FakeApi.new)
+    assert_includes @log.string, "Publishing 4 entities to Home Assistant"
+  end
+
+  test "logs what Home Assistant rejected" do
+    create_device
+    publish(FakeApi.new(set_ok: ->(id) { id != "sensor.timeframe_kitchen_battery" }))
+
+    assert_includes @log.string, "Home Assistant rejected sensor.timeframe_kitchen_battery: HTTP 400 {\"message\": \"Invalid state\"}"
+  end
+
+  test "logs when there's nothing to publish" do
+    publish(FakeApi.new)
+
+    assert_includes @log.string, "No paired device has checked in yet"
   end
 end

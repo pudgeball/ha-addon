@@ -79,14 +79,16 @@ class HomeAssistantApi
 
   # Creates or updates an entity's state in Home Assistant. Entities written
   # this way have no unique ID and live until Home Assistant restarts, so the
-  # caller re-sends them regularly. Returns true when Home Assistant took it.
+  # caller re-sends them regularly. Returns the response; SET_STATE_OK lists
+  # the codes that mean Home Assistant took it.
+  SET_STATE_OK = [200, 201].freeze
+
   def set_state(entity_id, state, attributes = {})
-    response = HTTParty.post(
+    HTTParty.post(
       "#{home_assistant_base_url}/api/states/#{entity_id}",
       headers: headers,
       body: {state: state, attributes: attributes}.to_json
     )
-    [200, 201].include?(response.code)
   end
 
   # Removes an entity set_state created. A 404 (already gone, e.g. after a
