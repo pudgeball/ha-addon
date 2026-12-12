@@ -56,17 +56,11 @@ class HomeAssistantApiTest < Minitest::Test
     calls = []
     fake = ->(url, **opts) { calls << [url, opts] and Struct.new(:code).new(201) }
     HTTParty.stub :post, fake do
-      assert api.set_state("sensor.timeframe_kitchen_battery", 76, {unit_of_measurement: "%"})
+      assert_equal 201, api.set_state("sensor.timeframe_kitchen_battery", 76, {unit_of_measurement: "%"}).code
     end
     url, opts = calls.first
     assert_equal "http://ha/api/states/sensor.timeframe_kitchen_battery", url
     assert_equal({"state" => 76, "attributes" => {"unit_of_measurement" => "%"}}, JSON.parse(opts[:body]))
-  end
-
-  def test_set_state_reports_a_failure
-    HTTParty.stub :post, Struct.new(:code).new(401) do
-      refute HomeAssistantApi.new.set_state("sensor.x", 1)
-    end
   end
 
   def test_remove_state

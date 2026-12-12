@@ -23,18 +23,33 @@ class HomeAssistantDeviceSensors
   # a device_ prefix so its sensors aren't mistaken for one of them.
   RESERVED_PREFIXES = %w[top_left top_right weather_status daily_event].freeze
 
-  def initialize(api: HomeAssistantApi.new, store: Rails.cache, now: Time.current)
+  class << self
+    # What the last publish logged, so the log gets a line when the published
+    # entities or Home Assistant's answers change (and once after each start)
+    # rather than every minute.
+    attr_accessor :last_logged
+  end
+
+  def initialize(api: HomeAssistantApi.new, store: Rails.cache, now: Time.current, logger: Rails.logger)
     @api = api
     @store = store
     @now = now
+    @logger = logger
   end
 
   def publish!
     current = entities
     current_ids = current.map(&:first)
 
-    published = current.filter_map do |entity_id, state, attributes|
-      entity_id if @api.set_state(entity_id, state, attributes)
+    published = []
+    rejected = {}
+    current.each do |entity_id, state, attributes|
+      response = @api.set_state(entity_id, state, attributes)
+      if HomeAssistantApi::SET_STATE_OK.include?(response.code)
+        published << entity_id
+      else
+        rejected[entity_id] = "HTTP #{response.code} #{response.body.to_s.squish.truncate(200)}".strip
+      end
     end
 
     # Keep a stale ID on the list until Home Assistant confirms it's gone, so
@@ -43,6 +58,7 @@ class HomeAssistantDeviceSensors
     still_there = stale.reject { |entity_id| @api.remove_state(entity_id) }
     @store.write(PUBLISHED_KEY, current_ids + still_there)
 
+    log_outcome(current_ids, rejected)
     published
   end
 
@@ -123,6 +139,21 @@ class HomeAssistantDeviceSensors
     slug = "#{slug}_#{device.id}" if taken.key?(slug)
     taken[slug] = true
     slug
+  end
+
+  def log_outcome(ids, rejected)
+    outcome = [ids, rejected]
+    return if self.class.last_logged == outcome
+    self.class.last_logged = outcome
+
+    if ids.empty?
+      @logger.info("[Device sensors] No paired device has checked in yet, so there's nothing to publish to Home Assistant")
+    else
+      @logger.info("[Device sensors] Publishing #{ids.size} entities to Home Assistant: #{ids.join(", ")}")
+    end
+    rejected.each do |entity_id, reason|
+      @logger.warn("[Device sensors] Home Assistant rejected #{entity_id}: #{reason}")
+    end
   end
 
   def previously_published

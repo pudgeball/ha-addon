@@ -1,5 +1,14 @@
 scheduler = Rufus::Scheduler.new
 
+# Say which release is running, so the add-on log shows when an update landed.
+addon_version =
+  begin
+    JSON.parse(File.read(Rails.root.join("config.json")))["version"]
+  rescue
+    "unknown version"
+  end
+Rails.logger.info("[Startup] Timeframe #{addon_version}")
+
 # Each task logs how long it took (see TaskTimer). The startup tasks run once
 # and log every run; the recurring ones are summed up once an hour, plus a line
 # straight away for any run slower than a second or that fails, so the log
