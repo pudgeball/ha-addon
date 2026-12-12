@@ -1,3 +1,12 @@
+## [2.24.1] - 2026-12-12
+
+### Fixed
+- The wind gust icon stays on the same line as its speed instead of wrapping apart
+- Confirming a device name that contains an apostrophe works again
+
+### Changed
+- Synced with upstream timeframe/ha-addon, including newer rack, addressable and websocket-driver gems and engine support for the Apple Watch app (paired through timeframe.app, so it isn't offered when adding a device here)
+
 ## [2.24.0] - 2026-12-01
 
 ### Added
