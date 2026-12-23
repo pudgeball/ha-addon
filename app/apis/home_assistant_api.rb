@@ -588,12 +588,13 @@ class HomeAssistantApi
 
     days.map do |day|
       date = Date.parse(day[:datetime])
+      # Some services call a clear day "clear-night"; a whole day gets the sun.
+      condition = (day[:condition] == "clear-night") ? "sunny" : day[:condition]
       starts = ActiveSupport::TimeZone[tz].local(date.year, date.month, date.day)
 
       precip_parts = nil
       precip_mm = day[:precipitation].to_f
       if precip_mm > 0
-        condition = day[:condition]
         is_snow = %w[snowy snowy-rainy].include?(condition)
         target_unit = if precipitation_unit == "in"
           "in"
@@ -605,7 +606,7 @@ class HomeAssistantApi
         precip_parts = [{icon: precip_icon, label: formatted}] unless formatted.start_with?("0.0")
       end
 
-      day_icon = icon_for(day[:condition])
+      day_icon = icon_for(condition)
       precip_parts&.each { |p| p[:icon] = nil if p[:icon] == day_icon }
 
       max_gust = daily_max_gust(starts.to_i, (starts + 1.day).to_i)
@@ -615,7 +616,7 @@ class HomeAssistantApi
         starts_at: starts.to_i,
         ends_at: (starts + 1.day).to_i,
         timezone: tz,
-        icon: icon_for(day[:condition]),
+        icon: day_icon,
         summary: "#{convert_temperature(day[:temperature])}° / #{convert_temperature(day[:templow])}°",
         precip: precip_parts,
         wind_gust: max_gust

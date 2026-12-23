@@ -1288,6 +1288,15 @@ class HomeAssistantApiTest < Minitest::Test
     assert_equal [], api.daily_calendar_events
   end
 
+  def test_daily_calendar_events_show_a_clear_day_with_a_sun
+    api = HomeAssistantApi.new
+    api.stub :daily_forecast, [
+      {datetime: "2026-06-01T19:00:00+00:00", condition: "clear-night", temperature: 70, templow: 50}
+    ] do
+      assert_equal "weather-sunny", api.daily_calendar_events.first.icon
+    end
+  end
+
   def test_daily_calendar_events_with_data
     api = HomeAssistantApi.new
     api.stub :daily_forecast, [
