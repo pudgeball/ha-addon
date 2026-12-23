@@ -24,6 +24,8 @@ An e-paper calendar, weather, and smart home family dashboard
 5. Click **Start**
 6. Access the app at port 8099 (e.g. `http://homeassistant.local:8099`)
 
+The bundled PostgreSQL database uses a Unix socket inside the container and does not bind TCP port 5432.
+
 ## Run as a standalone Docker container
 
 Timeframe can also run as a regular Docker container, independent of the Home Assistant add-on system. All configuration comes from environment variables, and it can point at any reachable Home Assistant instance — local or remote.
@@ -89,6 +91,14 @@ Timeframe adds an entity to Home Assistant for each paired display's battery, ch
 Battery and signal entities only appear for devices that report them (TRMNL and reTerminal displays). The entities are updated every minute. They have no unique ID, so they can't be renamed or given an area in the Home Assistant UI, and after Home Assistant restarts they take up to a minute to come back. Renaming or removing a device in Timeframe removes its old entities.
 
 ## Configuration
+
+Device settings include an **Alert types** checklist under **Weather alerts** for
+providers that supply official alerts. Types are listed alphabetically, with
+search and **Select all** / **Clear all** controls (both apply to the entire list).
+Turning Weather alerts off preserves your selections. All types are enabled by
+default, including newly added or unrecognized types; existing alert eligibility
+rules still apply. Air quality alerts remain a separate option. Home Assistant
+sensor and calendar events are not filtered by this checklist.
 
 The following entities can be created in Home Assistant to customize behavior. Icon names are from [Material Design Icons](https://pictogrammers.com/library/mdi/) (without the `mdi-` prefix).
 

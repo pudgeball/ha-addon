@@ -1,3 +1,11 @@
+## [2.25.0] - 2026-12-23
+
+### Added
+- Choose which types of weather alert each device shows, in its settings (from upstream timeframe/ha-addon)
+
+### Fixed
+- The add-on's built-in database no longer takes TCP port 5432 on the Home Assistant host, so other services can use it (from upstream timeframe/ha-addon)
+
 ## [2.24.2] - 2026-12-12
 
 ### Changed
