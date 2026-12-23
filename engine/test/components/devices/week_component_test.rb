@@ -22,7 +22,7 @@ class WeekComponentTest < ActiveSupport::TestCase
 
     assert_equal 7, days(page).length
     assert(days(page).all? { |day| day.at_css(".wk-events").text.blank? })
-    assert_empty page.css(".wk-bars, .wk-hours, .wk-weather, .wk-curve")
+    assert_empty page.css(".wk-bars, .wk-weather, .wk-curve")
   end
 
   test "draws events lasting more than a day as bars, sharing lanes that are free" do
@@ -113,8 +113,8 @@ class WeekComponentTest < ActiveSupport::TestCase
       4 => {temperatures: []}
     )
 
-    assert_equal ["8a", "12p", "4p", "8p"], page.css(".wk-hours span").map(&:text)
     assert_equal [0, 2, 3], (0..6).select { |i| days(page)[i].at_css(".wk-curve") }
+    assert_equal 4, days(page)[0].css(".wk-curve .wk-tick").length
     # Today starts from the hour the forecast does.
     assert_operator days(page)[2].at_css(".wk-curve path")["d"][/M([\d.]+)/, 1].to_f, :>, 150
   end

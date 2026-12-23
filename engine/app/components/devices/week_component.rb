@@ -14,7 +14,8 @@ class Devices::WeekComponent < ViewComponent::Base
   CURVE_BASELINE = 54
   CURVE_INSET = 4
   CURVE_HOURS = (6..24)
-  CURVE_LABELS = {8 => "8a", 12 => "12p", 16 => "4p", 20 => "8p"}.freeze
+  # Hours marked under the curve: 8am, noon, 4pm and 8pm.
+  CURVE_TICKS = [8, 12, 16, 20].freeze
   # The smallest range of degrees the curve's height covers, so a week of
   # steady temperatures doesn't look like it swings.
   CURVE_MIN_DEGREES = 12
@@ -101,10 +102,6 @@ class Devices::WeekComponent < ViewComponent::Base
 
     strongest = periods.max_by { |event| event[:summary][/\d+/].to_i }
     {icon: strongest[:icon_class], style: strongest[:icon_style], label: strongest[:summary][/\d+\S*/]}
-  end
-
-  def curves?
-    days.any? { |day| curve_points(day) }
   end
 
   # The curve's points for a day, or nil when its hourly forecast is missing

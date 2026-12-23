@@ -48,6 +48,13 @@ class ReterminalE1003VisualRegressionTest < ApplicationSystemTestCase
     assert_text "Vacation"
     assert_no_selector ".wk-more"
     assert page.evaluate_script(WEEK_FITS)
+    assert page.evaluate_script(<<~JS), "Each day's events should start level with its name"
+      Array.from(document.querySelectorAll('.wk-day')).every(function(day) {
+        var name = day.querySelector('.wk-name').getBoundingClientRect();
+        var events = day.querySelector('.wk-events').getBoundingClientRect();
+        return Math.abs(name.top - events.top) <= 1 && name.top - day.getBoundingClientRect().top <= 20;
+      })
+    JS
 
     page.current_window.resize_to(1414, 1640)
     assert_selector ".wk-more", text: /\+\d+ more/
