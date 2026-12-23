@@ -2,6 +2,7 @@
 
 ### Changed
 - In the Portrait week, each day's events start at the top, level with the day's name, instead of being centered in the day
+- Its small text, lines and temperature curve are darker, because light grays were too faint on the display
 
 ## [2.26.0] - 2026-12-23
 
