@@ -158,7 +158,7 @@ class WeekComponentTest < ActiveSupport::TestCase
   end
 
   test "renders the demo content" do
-    device = Device.new(name: "test", model: "trmnl_x", display_template: "week")
+    device = Device.new(name: "test", model: "trmnl_x", display_template: "reterminal")
     content = DemoDeviceContent.new.call(timezone: ZONE, **device.content_args(current_time: ActiveSupport::TimeZone[ZONE].local(2026, 6, 1, 9)))
     page = render_page(content)
 

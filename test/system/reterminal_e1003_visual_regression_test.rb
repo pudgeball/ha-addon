@@ -15,21 +15,6 @@ class ReterminalE1003VisualRegressionTest < ApplicationSystemTestCase
     PendingDevice.destroy_all
   end
 
-  test "renders the demo timeline for the reTerminal E1003 portrait layout" do
-    device = create_device("portrait", "reterminal")
-
-    # reTerminal E1003 portrait renders at 1414x1872.
-    page.current_window.resize_to(1414, 1872)
-    visit_preview(device)
-
-    # Two door-open indicators consolidate into one grouped label, and the
-    # descender-bearing labels ("Garage", "Laundry") must render un-clipped.
-    assert_text "Front Door, Garage"
-    assert_text "Laundry"
-    assert_text "Soccer practice"
-    assert_visual_match "reterminal_e1003_portrait"
-  end
-
   test "renders the demo timeline for the reTerminal E1003 landscape layout" do
     device = create_device("landscape", "reterminal_landscape")
 
@@ -47,14 +32,19 @@ class ReterminalE1003VisualRegressionTest < ApplicationSystemTestCase
 
   # Checked by its measurements rather than a baseline image: no day may overflow
   # the panel, and events that don't fit must be counted.
-  test "fits a week on the reTerminal E1003 and counts the events it leaves out" do
-    device = create_device("week", "week")
+  test "fits a week on the reTerminal E1003 portrait layout and counts the events it leaves out" do
+    device = create_device("portrait", "reterminal")
 
+    # reTerminal E1003 portrait renders at 1414x1872.
     page.current_window.resize_to(1414, 1872)
     visit_preview(device)
 
     assert_selector ".wk-day", count: 7
     assert_selector ".wk-curve", count: 7
+    # Two door-open indicators consolidate into one grouped label.
+    assert_text "Front Door, Garage"
+    assert_text "Laundry"
+    assert_text "Soccer practice"
     assert_text "Vacation"
     assert_no_selector ".wk-more"
     assert page.evaluate_script(WEEK_FITS)
@@ -62,6 +52,20 @@ class ReterminalE1003VisualRegressionTest < ApplicationSystemTestCase
     page.current_window.resize_to(1414, 1640)
     assert_selector ".wk-more", text: /\+\d+ more/
     assert page.evaluate_script(WEEK_FITS)
+
+    # A banner takes its space from the week rather than covering the last day.
+    page.current_window.resize_to(1414, 1872)
+    assert_no_selector ".wk-more"
+    page.execute_script(<<~JS)
+      document.body.insertAdjacentHTML('beforeend',
+        '<div id="device-banner" style="position: fixed; bottom: 0; left: 0; right: 0; height: 160px;"></div>');
+      window.dispatchEvent(new Event('resize'));
+    JS
+    assert page.evaluate_script(WEEK_FITS)
+    assert page.evaluate_script(<<~JS), "The last day should end above the banner"
+      document.querySelector('.wk-days').getBoundingClientRect().bottom <=
+        document.getElementById('device-banner').getBoundingClientRect().top
+    JS
   end
 
   WEEK_FITS = <<~JS

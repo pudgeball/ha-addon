@@ -146,22 +146,20 @@ class DeviceSettingsOptions
 
   def compact? = %w[two_day two_day_landscape three_day one_day sticky_one_day].include?(template)
 
-  def week? = template == Device::WEEK_TEMPLATE
-
   def reterminal? = %w[reterminal reterminal_landscape].include?(template)
 
   def header_options
-    if %w[trmnl reterminal week thirteen boox_mira mira].include?(template)
+    if %w[trmnl reterminal thirteen boox_mira mira].include?(template)
       switch("show_current_day", "Current date & temperature", default_on: true, description: CURRENT_DAY_DESCRIPTION)
     end
-    if compact? || reterminal? || week?
+    if compact? || reterminal?
       switch("only_show_events_with_icons", "Only show events with manually set icons", default_on: false, description: ONLY_ICON_EVENTS_DESCRIPTION)
     end
   end
 
   def weather_options
     switch("show_secondary_temperature", "Show both °F and °C", default_on: false, description: SECONDARY_TEMPERATURE_DESCRIPTION)
-    if week?
+    if template == "reterminal"
       switch("show_temperature_curve", "Temperature curve", default_on: true, description: TEMPERATURE_CURVE_DESCRIPTION)
     elsif !one_day? && !two_day?
       switch("show_temperature_events", "Hourly conditions", default_on: true, description: HOURLY_CONDITIONS_DESCRIPTION)
@@ -221,7 +219,7 @@ class DeviceSettingsOptions
     if template == "reterminal_landscape"
       switch("clothing_forecast", "Clothing forecast", default_on: false, description: CLOTHING_FORECAST_DESCRIPTION)
     end
-    if reterminal? || week? || %w[thirteen mira boox_mira watch].include?(template)
+    if reterminal? || %w[thirteen mira boox_mira watch].include?(template)
       switch("auto_assign_icons", "Auto-assign icons based on event title", default_on: false, description: AUTO_ICONS_DESCRIPTION)
     end
     return unless compact?

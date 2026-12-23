@@ -158,13 +158,17 @@
 <script>
   // A week with more events than fit: close up the days, then use smaller text
   // for the events, then drop the last events of the busiest days and say how
-  // many are missing.
+  // many are missing. A banner over the bottom of the screen takes its space
+  // from the week instead of covering the last day.
   (function () {
-    var days = document.querySelector("#week-view .wk-days");
+    var week = document.getElementById("week-view");
+    var days = week.querySelector(".wk-days");
 
     function overflows() { return days.scrollHeight > days.clientHeight; }
 
     function fit() {
+      var banner = document.getElementById("device-banner");
+      week.style.bottom = (banner ? banner.offsetHeight : 0) + "px";
       var lists = Array.prototype.map.call(days.querySelectorAll(".wk-events"), function (list) {
         var events = Array.prototype.slice.call(list.querySelectorAll(".wk-event"));
         var more = list.querySelector(".wk-more");
@@ -186,6 +190,7 @@
     }
 
     fit();
+    document.addEventListener("DOMContentLoaded", fit);
     window.addEventListener("resize", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   })();

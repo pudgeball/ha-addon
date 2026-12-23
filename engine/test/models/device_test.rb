@@ -486,20 +486,20 @@ class DeviceTest < Minitest::Test
     device = Device.new(name: "test", model: "reterminal_e1003")
     labels = device.template_options.map { |t| t[:label] }
     names = device.template_options.map { |t| t[:name] }
-    assert_equal ["Portrait", "Week", "Landscape", "2-Day Landscape", "Year"], labels
-    assert_equal ["reterminal", "week", "reterminal_landscape", "two_day_landscape", "year"], names
+    assert_equal ["Portrait", "Landscape", "2-Day Landscape", "Year"], labels
+    assert_equal ["reterminal", "reterminal_landscape", "two_day_landscape", "year"], names
   end
 
   def test_trmnl_x_landscape_template_options
     device = Device.new(name: "test", model: "trmnl_x")
     labels = device.template_options.map { |t| t[:label] }
-    assert_equal ["Portrait", "Week", "Landscape", "2-Day Landscape", "Year"], labels
+    assert_equal ["Portrait", "Landscape", "2-Day Landscape", "Year"], labels
   end
 
-  # --- Week ---
+  # --- Portrait week ---
 
-  def test_week_content_args
-    device = Device.new(name: "test", model: "trmnl_x", display_template: "week")
+  def test_portrait_content_args
+    device = Device.new(name: "test", model: "trmnl_x", display_template: "reterminal")
     args = device.content_args
     assert_equal 8, args[:days]
     assert_equal 7, args[:day_groups_limit]
@@ -507,13 +507,20 @@ class DeviceTest < Minitest::Test
     assert_equal true, args[:temperature_curve]
   end
 
-  def test_week_content_args_with_options_off
-    device = Device.new(name: "test", model: "trmnl_x", display_template: "week",
+  def test_portrait_content_args_with_options_off
+    device = Device.new(name: "test", model: "trmnl_x", display_template: "reterminal",
       configuration: {"hide_current_day_enabled" => "false", "show_temperature_curve" => "false"})
     args = device.content_args
     assert_equal 7, args[:days]
     refute args.key?(:temperature_curve)
-    refute Device.new(name: "test", model: "trmnl_x").content_args.key?(:temperature_curve)
+  end
+
+  def test_landscape_content_args_keep_the_timeline
+    args = Device.new(name: "test", model: "trmnl_x", display_template: "reterminal_landscape").content_args
+    assert_equal 12, args[:days]
+    assert_nil args[:day_groups_limit]
+    assert_equal true, args[:include_temperature]
+    refute args.key?(:temperature_curve)
   end
 
   # --- Year page ---
@@ -1125,12 +1132,13 @@ class DeviceTest < Minitest::Test
     refute device.visionect?
   end
 
-  def test_reterminal_template_device_content_spans_12_days
-    %w[reterminal_e1003 trmnl_x].each do |model|
+  def test_ten_inch_device_content_spans_a_week_in_portrait_and_12_days_in_landscape
+    %w[reterminal_e1003 trmnl_x].product([["reterminal", 7], ["reterminal_landscape", 12]]).each do |model, (template, days)|
       device = Device.create!(
         location: test_location,
         name: "test_reterminal_days_#{SecureRandom.hex(4)}",
         model: model,
+        display_template: template,
         mac_address: "RT:#{SecureRandom.hex(5).scan(/../).join(":").upcase}",
         demo_mode_enabled: true
       )
@@ -1138,8 +1146,8 @@ class DeviceTest < Minitest::Test
 
       result = device.device_content(timezone: "America/Chicago", current_time: current_time)
 
-      assert_equal "reterminal", device.active_template
-      assert_equal 12, result[:day_groups].length, "expected #{model} to render 12 days"
+      assert_equal template, device.active_template
+      assert_equal days, result[:day_groups].length, "expected #{model} #{template} to render #{days} days"
     end
   end
 

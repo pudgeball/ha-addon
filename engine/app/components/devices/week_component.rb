@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-# A week at a glance for the 10" portrait displays. Events lasting more than a
-# day are bars across the top. Each day below has its name, high and low and a
-# curve of its hourly temperatures on the left, and only its events on the right.
+# The portrait layout of the 10" displays: a week at a glance. Events lasting
+# more than a day are bars across the top. Each day below has its name, high and
+# low and a curve of its hourly temperatures on the left, and only its events on
+# the right.
 class Devices::WeekComponent < ViewComponent::Base
   include Devices::TemperatureDisplay
 
