@@ -260,7 +260,8 @@ class HomeAssistantApi
   # --- Calendars ---
 
   def fetch_calendars
-    save_domain(CALENDAR_DOMAIN, fetch_calendar_range(Time.now - 1.day, Time.now + 5.days))
+    # The Week template shows a full week after today.
+    save_domain(CALENDAR_DOMAIN, fetch_calendar_range(Time.now - 1.day, Time.now + 9.days))
   end
 
   # Fetches the current month plus the following 11 (in Home Assistant's time

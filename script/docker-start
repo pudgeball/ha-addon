@@ -4,8 +4,6 @@ set -e
 PG_VERSION=17
 PG_CLUSTER=main
 PG_DATA="/data/pgdata"
-# Overridable so a second copy of the add-on (host networking) can run alongside.
-PG_PORT="${PG_PORT:-5432}"
 
 # Ensure a stable SECRET_KEY_BASE so encrypted columns and sessions survive
 # restarts. An explicit env var always wins. Otherwise persist a key to the
@@ -32,21 +30,22 @@ if [ ! -f "$PG_DATA/PG_VERSION" ]; then
   mkdir -p "$PG_DATA"
   # Drop the default cluster and recreate with persistent data dir
   pg_dropcluster --stop $PG_VERSION $PG_CLUSTER 2>/dev/null || true
-  pg_createcluster -p "$PG_PORT" -d "$PG_DATA" $PG_VERSION $PG_CLUSTER
+  # Keep the socket suffix stable even if TCP 5432 is occupied.
+  pg_createcluster --port 5432 -d "$PG_DATA" $PG_VERSION $PG_CLUSTER
 fi
 
 # Ensure cluster config points to persistent data
 if [ -f "/etc/postgresql/$PG_VERSION/$PG_CLUSTER/postgresql.conf" ]; then
   sed -i "s|^data_directory.*|data_directory = '$PG_DATA'|" "/etc/postgresql/$PG_VERSION/$PG_CLUSTER/postgresql.conf"
-  sed -i "s|^port.*|port = $PG_PORT|" "/etc/postgresql/$PG_VERSION/$PG_CLUSTER/postgresql.conf"
 fi
 
-# Allow local connections without password
+# Disable TCP even when reusing an existing data directory.
+pg_conftool "$PG_VERSION" "$PG_CLUSTER" set listen_addresses ''
+
+# Allow socket connections without a password
 PG_HBA="/etc/postgresql/$PG_VERSION/$PG_CLUSTER/pg_hba.conf"
 if [ -f "$PG_HBA" ]; then
   echo "local all all trust" > "$PG_HBA"
-  echo "host all all 127.0.0.1/32 trust" >> "$PG_HBA"
-  echo "host all all ::1/128 trust" >> "$PG_HBA"
 fi
 
 chown -R postgres:postgres "$PG_DATA"
@@ -55,10 +54,10 @@ chown -R postgres:postgres "$PG_DATA"
 pg_ctlcluster $PG_VERSION $PG_CLUSTER start -- -w
 
 # Create database if it doesn't exist
-su postgres -c "createdb -p $PG_PORT timeframe_production" 2>/dev/null || true
+su postgres -c "createdb timeframe_production" 2>/dev/null || true
 
 # Migrate database
-export DATABASE_URL="postgres://postgres@localhost:$PG_PORT/timeframe_production"
+export DATABASE_URL="postgresql://postgres@%2Fvar%2Frun%2Fpostgresql/timeframe_production"
 export RAILS_LOG_TO_STDOUT=1
 
 SCHEMA_VERSION=$(sed -n 's/.*define(version: \([0-9]*\)).*/\1/p' db/schema.rb)
@@ -68,9 +67,9 @@ CURRENT_VERSION=$(cat "$VERSION_FILE" 2>/dev/null || echo "0")
 if [ "$CURRENT_VERSION" != "$SCHEMA_VERSION" ]; then
   echo "Schema version changed ($CURRENT_VERSION -> $SCHEMA_VERSION), rebuilding database structure..."
   # Dump existing data, reload schema, restore data
-  su postgres -c "pg_dump -p $PG_PORT -Fc --data-only timeframe_production" > /tmp/data.dump 2>/dev/null || true
+  su postgres -c "pg_dump -Fc --data-only timeframe_production" > /tmp/data.dump 2>/dev/null || true
   DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bundle exec rails db:schema:load
-  su postgres -c "pg_restore -p $PG_PORT --data-only --disable-triggers -d timeframe_production" < /tmp/data.dump 2>/dev/null || true
+  su postgres -c "pg_restore --data-only --disable-triggers -d timeframe_production" < /tmp/data.dump 2>/dev/null || true
   rm -f /tmp/data.dump
   echo "$SCHEMA_VERSION" > "$VERSION_FILE"
   echo "Schema rebuild complete."

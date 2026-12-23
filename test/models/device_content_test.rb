@@ -14,6 +14,26 @@ class DeviceContenttTest < Minitest::Test
     end
   end
 
+  def test_temperature_curve_covers_the_whole_day_without_listing_the_hours
+    travel_to DateTime.new(2023, 8, 27, 15, 0, 0, "-0600") do
+      api = new_test_api
+      hours = [6, 18].map do |hour|
+        time = DateTime.new(2023, 8, 27, hour, 0, 0, "-0600")
+        DeviceEvent.new(id: "_ha_weather_hour_#{hour}", starts_at: time, ends_at: time,
+          summary: "#{50 + hour}°", icon: "weather-sunny", timezone: "America/Denver")
+      end
+      api.stub :weather_healthy?, true do
+        api.stub :hourly_calendar_events, hours do
+          today = DeviceContent.new.call(home_assistant_api: api, include_temperature: false, temperature_curve: true)[:day_groups].first
+          assert_equal [{hour: 6, temperature: 56}, {hour: 18, temperature: 68}], today[:temperatures]
+          assert_empty today[:periodic]
+
+          refute DeviceContent.new.call(home_assistant_api: api)[:day_groups].first.key?(:temperatures)
+        end
+      end
+    end
+  end
+
   def test_hide_events_after_cutoff
     travel_to DateTime.new(2023, 8, 27, 20, 15, 0, "-0600") do
       result = DeviceContent.new.call(home_assistant_api: new_test_api)

@@ -16,7 +16,7 @@ class DevicesController < ApplicationController
     "two_day_landscape" => "Devices::TwoDayLandscapeComponent",
     "one_day" => "Devices::OneDayComponent",
     "sticky_one_day" => "Devices::StickyOneDayComponent",
-    "reterminal" => "Devices::ReterminalComponent",
+    "reterminal" => "Devices::WeekComponent",
     "reterminal_landscape" => "Devices::ReterminalLandscapeComponent",
     "year" => "Devices::YearComponent",
     "boox_mira" => "Devices::BooxMiraComponent",
@@ -217,6 +217,15 @@ class DevicesController < ApplicationController
       selected_hours = Array(params[:temperature_hours]).map(&:to_s)
       (0..23).each do |hour|
         config["temperature_hour_#{hour}"] = selected_hours.include?(hour.to_s) ? "true" : "false"
+      end
+    end
+
+    if params.key?(:weather_alert_types_present)
+      rendered_types = Array(params[:weather_alert_types_rendered]).map(&:to_s) & WeatherAlertTypes::IDS
+      selected_types = Array(params[:weather_alert_types]).map(&:to_s) & rendered_types
+      excluded_types = Array(config["excluded_weather_alert_types"]).map(&:to_s) & WeatherAlertTypes::IDS
+      config["excluded_weather_alert_types"] = WeatherAlertTypes::IDS.select do |id|
+        rendered_types.include?(id) ? !selected_types.include?(id) : excluded_types.include?(id)
       end
     end
 

@@ -1,3 +1,20 @@
+## [2.26.0] - 2026-12-23
+
+### Changed
+- The Portrait layout on the TRMNL X and reTerminal E1003 is redesigned around the week. Displays already using it get the new look after updating, with nothing to switch. Events lasting more than a day run across the top as bars. Below them, each of the next seven days has its high and low and a curve of its hourly temperatures on the left, with its events on the right. Rain, snow and wind are marked with the day's weather instead of being listed as events, and the curve replaces the list of hourly conditions. A day whose weather has no hourly forecast shows just its high and low. When a banner is showing, the week shrinks to leave room for it. Landscape is unchanged
+- Calendars are read nine days ahead instead of five, so layouts that show more than five days have all of their events
+
+### Fixed
+- Arrows in event titles are kept, so a flight reads "SFO→YVR" instead of "SFOYVR"
+
+## [2.25.0] - 2026-12-23
+
+### Added
+- Choose which types of weather alert each device shows, in its settings (from upstream timeframe/ha-addon)
+
+### Fixed
+- The add-on's built-in database no longer takes TCP port 5432 on the Home Assistant host, so other services can use it (from upstream timeframe/ha-addon)
+
 ## [2.24.2] - 2026-12-12
 
 ### Changed
