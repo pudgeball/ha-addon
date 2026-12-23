@@ -1,3 +1,8 @@
+## [2.26.1] - 2026-12-23
+
+### Changed
+- In the Portrait week, each day's events start at the top, level with the day's name, instead of being centered in the day
+
 ## [2.26.0] - 2026-12-23
 
 ### Changed
