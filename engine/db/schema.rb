@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 58) do
+ActiveRecord::Schema[8.1].define(version: 59) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -188,6 +188,10 @@ ActiveRecord::Schema[8.1].define(version: 58) do
     t.string "display_template", default: "default", null: false
     t.string "excluded_calendar_identifiers", default: [], null: false, array: true
     t.string "firmware_commit"
+    t.datetime "firmware_redraw_at"
+    t.datetime "firmware_update_sent_at"
+    t.string "firmware_update_status"
+    t.string "firmware_update_version"
     t.string "firmware_version"
     t.string "friendly_id"
     t.datetime "last_connection_at"

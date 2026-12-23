@@ -72,6 +72,14 @@ Keep the `/data` volume across restarts — it holds the bundled Postgres databa
 
 > When installed as a Home Assistant add-on, Timeframe instead authenticates automatically via the Supervisor and reads unit options from the add-on configuration UI, so no environment variables are required in that mode.
 
+## TRMNL X firmware updates
+
+A TRMNL X's settings page shows its installed firmware and the latest from TRMNL. Press **Update** and the display installs it over WiFi the next time it checks in (tap it to start right away), then restarts. It needs at least 30% battery, or to be charging.
+
+If an update doesn't download or install, the display keeps its old firmware and waits 24 hours before it accepts another try. The TRMNL X can't undo an update that installs but doesn't work, so that would still need a cable. Other displays aren't updated.
+
+The add-on asks trmnl.com for the latest version once a day if you have a TRMNL X, and sends nothing about your install.
+
 ## Calendars
 
 Timeframe imports each Home Assistant calendar event's title, start and end times, description, location, and UID, together with its calendar's icon and entity ID. Additional Home Assistant fields, such as event status, are ignored.

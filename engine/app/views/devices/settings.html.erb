@@ -681,6 +681,11 @@
       </script>
     <% end %>
 
+    <%# Host apps without the firmware routes don't get this section. %>
+    <% if @device.trmnl_x? && respond_to?(:update_firmware_account_location_device_path) %>
+      <%= render "devices/firmware_update", device: @device, account: @account, location: @location, timezone: @preview_tz %>
+    <% end %>
+
     <%# Pair or replace display %>
     <% if !admin_context && @device.pairing_code_device? %>
       <div class="mb-3 rounded-lg border border-ink/10 bg-white">

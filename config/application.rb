@@ -43,6 +43,10 @@ module HaAddon
       cleanup_uptime_checks: {
         cron: "0 2 * * *",
         class: "CleanupUptimeChecksJob"
+      },
+      check_trmnl_x_firmware: {
+        cron: "25 3 * * *",
+        class: "CheckTrmnlXFirmwareJob"
       }
     }
 

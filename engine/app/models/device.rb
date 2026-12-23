@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Device < ActiveRecord::Base
+  include FirmwareUpdatable
+
   include Rails.application.routes.url_helpers
 
   REFRESH_RATE_SECONDS = 900
@@ -462,10 +464,12 @@ class Device < ActiveRecord::Base
   # firmware expects <screen>-<id>-<10-digit unix time>: it keeps the newest
   # image of each screen and deletes the rest, along with any name that doesn't
   # end in a timestamp, so naming the two pages differently lets the device keep
-  # both and step back to the other one without a download.
+  # both and step back to the other one without a download. After a firmware
+  # update the name changes even if the image didn't, so the update message is
+  # drawn over.
   def page_filename(page)
     screen = (page.to_i == YEAR_PAGE) ? "year" : "week"
-    at = page_image_at(page) || Time.current
+    at = [page_image_at(page) || Time.current, firmware_redraw_at].compact.max
     "#{screen}-#{Digest::SHA256.hexdigest("device-#{id}")[0, 6]}-#{at.to_i}"
   end
 

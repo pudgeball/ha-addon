@@ -124,6 +124,9 @@ module Api
       # image it fetches already shows that quarter hour's content.
       RefreshDeviceScreenshotJob.set(wait: (@device.refresh_rate - Device::WAKE_DELAY_SECONDS + 5).seconds).perform_later(@device.id)
 
+      # Before page_filename, which changes after an update.
+      update_firmware = @device.firmware_update_due?(model: request.headers["Model"], version: request.headers["FW-Version"])
+
       response_json = {
         status: 0,
         filename: @device.page_filename(page),
@@ -132,8 +135,8 @@ module Api
         refresh_rate: @device.refresh_rate,
         reset_firmware: false,
         special_function: "sleep",
-        update_firmware: false,
-        firmware_url: nil,
+        update_firmware: update_firmware,
+        firmware_url: update_firmware ? @device.firmware_download_url(host: request.base_url) : nil,
         temperature_profile: "default"
       }
       # A left tap only shows the answer when it names an action: "guest_mode"

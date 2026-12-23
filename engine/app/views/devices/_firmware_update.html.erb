@@ -1,0 +1,61 @@
+<%# Firmware updates over WiFi for the TRMNL X (see FirmwareUpdatable). %>
+<% latest = TrmnlXFirmware.latest %>
+<% update_available = latest && TrmnlXFirmware.older?(device.firmware_version, latest[:version]) %>
+<% target = device.firmware_update_version %>
+<div class="mb-3 rounded-lg border border-ink/10 bg-white" id="firmware">
+  <div class="border-b border-ink/10 px-3 py-2">
+    <span>Firmware</span>
+  </div>
+  <div class="p-4">
+    <p class="mb-1 text-sm">Installed: <strong><%= device.firmware_version.presence || "not reported yet" %></strong></p>
+    <p class="mb-3 text-sm">
+      Latest: <strong><%= latest ? latest[:version] : "not checked yet" %></strong>
+      <% if latest %>
+        <span class="text-gray-500">(checked <%= latest[:checked_at].in_time_zone(timezone).strftime("%b %-d %-l:%M %p") %>)</span>
+      <% end %>
+    </p>
+
+    <% if device.firmware_update_waiting? %>
+      <p class="mb-3 text-sm" role="status">
+        <% case device.firmware_update_hold %>
+        <% when :battery %>
+          The update to <%= target %> is waiting for more battery. Charge the display to at least <%= FirmwareUpdatable::FIRMWARE_MIN_BATTERY %>%, or plug it in.
+        <% when :file %>
+          The downloaded file for <%= target %> is missing. Cancel, then start the update again.
+        <% else %>
+          The update to <%= target %> starts when the display next checks in. Tap the display to start it now.
+        <% end %>
+      </p>
+    <% elsif device.firmware_update_sent? %>
+      <p class="mb-3 text-sm" role="status">
+        <%= target %> was sent to the display at <%= device.firmware_update_sent_at.in_time_zone(timezone).strftime("%-l:%M %p on %b %-d") %>.
+        <% if device.firmware_update_unanswered? %>
+          It hasn't checked in since. If its screen is stuck, it may need to be restarted or flashed with a cable.
+        <% else %>
+          It restarts by itself when it's done. This can take a few minutes.
+        <% end %>
+      </p>
+    <% elsif device.firmware_update_status == "updated" %>
+      <p class="mb-3 text-sm" role="status">Updated to <%= target %>.</p>
+    <% elsif device.firmware_update_status == "failed" %>
+      <p class="mb-3 text-sm text-danger" role="status">
+        The update to <%= target %> didn't work. The display is still on its old firmware. After a failed try it waits 24 hours before it accepts another one.
+      </p>
+    <% elsif latest && device.firmware_version.present? && !update_available %>
+      <p class="mb-3 text-sm">This display is up to date.</p>
+    <% end %>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <% if device.firmware_update_waiting? || device.firmware_update_unanswered? %>
+        <%= button_to device.firmware_update_waiting? ? "Cancel update" : "Stop waiting", cancel_firmware_update_account_location_device_path(account, location, device), class: "tf-btn tf-btn-outline tf-btn-sm" %>
+      <% elsif update_available && !device.firmware_update_pending? %>
+        <%= button_to "Update to #{latest[:version]}", update_firmware_account_location_device_path(account, location, device),
+          class: "tf-btn tf-btn-primary tf-btn-sm",
+          form: {data: {turbo_confirm: "Update this display to #{latest[:version]}? It restarts when it's done. Keep it near WiFi and don't unplug or reset it while it updates."}} %>
+      <% end %>
+      <% unless device.firmware_update_pending? %>
+        <%= button_to "Check now", check_firmware_account_location_device_path(account, location, device), class: "tf-btn tf-btn-outline tf-btn-sm" %>
+      <% end %>
+    </div>
+  </div>
+</div>
