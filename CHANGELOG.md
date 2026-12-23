@@ -1,3 +1,8 @@
+## [2.27.0] - 2026-12-23
+
+### Changed
+- Home Assistant downloads the add-on ready-made instead of building it, so updates are much faster. The first one is a large download (about 700 MB); later ones usually only fetch what changed
+
 ## [2.26.1] - 2026-12-23
 
 ### Changed

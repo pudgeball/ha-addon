@@ -26,6 +26,14 @@ An e-paper calendar, weather, and smart home family dashboard
 
 The bundled PostgreSQL database uses a Unix socket inside the container and does not bind TCP port 5432.
 
+### Releasing this fork
+
+Home Assistant downloads the image named by `image` in `config.json`, with `version` as its tag. The "Build add-on image" workflow publishes it when a new version reaches `main` (`ghcr.io/pudgeball/timeframe`) or `ha-test` (`ghcr.io/pudgeball/timeframe-test`).
+
+- Home Assistant can offer an update a few minutes before its image is ready. If the update fails, wait for the workflow to finish and try again.
+- A published version is never replaced, so every change needs a new `version`.
+- When merging `main` into `ha-test`, keep `"image": "ghcr.io/pudgeball/timeframe-test"` there.
+
 ## Run as a standalone Docker container
 
 Timeframe can also run as a regular Docker container, independent of the Home Assistant add-on system. All configuration comes from environment variables, and it can point at any reachable Home Assistant instance — local or remote.

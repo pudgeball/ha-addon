@@ -1,9 +1,10 @@
 {
   "name": "Timeframe",
-  "version": "2.26.1",
+  "version": "2.27.0",
   "slug": "timeframe",
   "description": "An e-paper calendar, weather, and smart home family dashboard",
   "url": "https://github.com/pudgeball/ha-addon",
+  "image": "ghcr.io/pudgeball/timeframe",
   "arch": [
     "aarch64",
     "amd64"
