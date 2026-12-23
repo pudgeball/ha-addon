@@ -298,8 +298,9 @@
             document.title = (v ? v + ' \u00b7 ' : '') + 'Timeframe';
           });
         }
-
         var status = form.querySelector('[data-save-status]');
+        var saveInProgress = false;
+        var savePending = false;
         function setStatus(text) { if (status) { status.textContent = text; } }
         function flashSaved() {
           setStatus('Saved');
@@ -321,6 +322,34 @@
             if (main) { main.click(); }
           }
         }
+        function saveOptions() {
+          if (saveInProgress) {
+            savePending = true;
+            return;
+          }
+          saveInProgress = true;
+          setStatus('Saving\u2026');
+          fetch(form.action, {method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: {"Accept": "text/html"}})
+            .then(function(r) {
+              if (!r.ok) { throw new Error("save failed"); }
+              if (!savePending) {
+                flashSaved();
+                syncYearTab();
+                reloadPreview();
+                if (window.tfShowSettingsToast) { window.tfShowSettingsToast(); }
+              }
+            })
+            .catch(function() {
+              if (!savePending) { setStatus('Save failed'); }
+            })
+            .then(function() {
+              saveInProgress = false;
+              if (savePending) {
+                savePending = false;
+                saveOptions();
+              }
+            });
+        }
         // Auto-save on any change. Changing the layout re-renders the available
         // options, so it goes through the enclosing Turbo Frame (swaps this pane
         // in place). Every other change saves via fetch so the field keeps focus
@@ -332,16 +361,7 @@
             form.requestSubmit();
             return;
           }
-          setStatus('Saving\u2026');
-          fetch(form.action, {method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: {"Accept": "text/html"}})
-            .then(function(r) {
-              if (!r.ok) { throw new Error("save failed"); }
-              flashSaved();
-              reloadPreview();
-              if (e.target && e.target.getAttribute('data-option-key') === 'year_page_on_button') { syncYearTab(); }
-              if (window.tfShowSettingsToast) { window.tfShowSettingsToast(); }
-            })
-            .catch(function() { setStatus('Save failed'); });
+          saveOptions();
         });
       })();
     </script>
