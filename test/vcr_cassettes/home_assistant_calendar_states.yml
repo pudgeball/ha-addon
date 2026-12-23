@@ -44,7 +44,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.birthdays?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.birthdays?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -83,7 +83,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.jane?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.jane?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -122,7 +122,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.jane_jimmy?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.jane_jimmy?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -160,7 +160,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.buddy?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.buddy?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -198,7 +198,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.dinner?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.dinner?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -237,7 +237,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.friends_family?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.friends_family?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -275,7 +275,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.holidays_in_united_states?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.holidays_in_united_states?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -313,7 +313,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.home?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.home?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -352,7 +352,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.jimmy?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.jimmy?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -390,7 +390,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.john?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.john?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -429,7 +429,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.john_jimmy?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.john_jimmy?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -468,7 +468,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.us?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.us?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''
@@ -507,7 +507,7 @@ http_interactions:
   recorded_at: Thu, 05 Sep 2024 21:15:00 GMT
 - request:
     method: get
-    uri: http://homeassistant.local:8123/api/calendars/calendar.work?end=2024-09-10T21:15:00Z&start=2024-09-04T21:15:00Z
+    uri: http://homeassistant.local:8123/api/calendars/calendar.work?end=2024-09-14T21:15:00Z&start=2024-09-04T21:15:00Z
     body:
       encoding: US-ASCII
       string: ''

@@ -11,6 +11,12 @@ class CalendarFeed
     events.empty? || events.all? { |event| event.ends_at > day_end && !event.air_quality? }
   end
 
+  # The hourly forecast readings among the given events, as {hour:, temperature:}
+  # pairs in hour order.
+  def self.temperatures(events)
+    events.select(&:weather_hourly?).map { |event| {hour: event.starts_at.hour, temperature: event.summary.to_i} }
+  end
+
   # Returns calendar events for a given UTC integer time range,
   # adding a `time` key for the time formatted for the user's timezone
   def events_for(starts_at, ends_at, events = [], device_name: nil, device_id: nil)

@@ -912,6 +912,16 @@ class HomeAssistantApiTest < Minitest::Test
       "a calendar fetch saves the calendar list for calendar_entities"
   end
 
+  def test_fetch_calendars_covers_the_week_after_today
+    api = new_test_api
+    ranges = []
+    api.stub :fetch_calendar_range, ->(from, to) { (ranges << (from..to)) && [] } do
+      travel_to(Time.utc(2026, 6, 1, 18)) { api.fetch_calendars }
+    end
+
+    assert_equal [Time.utc(2026, 5, 31, 18)..Time.utc(2026, 6, 10, 18)], ranges
+  end
+
   def test_year_calendar_summary_counts_events_per_calendar
     api = new_test_api
     tz = "America/Chicago"

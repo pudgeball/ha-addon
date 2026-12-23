@@ -46,8 +46,8 @@ class Device < ActiveRecord::Base
     "trmnl_og" => {name: "TRMNL (OG)", template: "trmnl", width: 800, height: 480, templates: [{name: "trmnl", label: "Timeline"}, {name: "three_day", label: "3-Day"}, {name: "two_day", label: "2-Day"}, {name: "one_day", label: "1-Day"}], screenshotted: true},
     "reterminal_e1001" => {name: "reTerminal E1001 7.5\"", template: "trmnl", width: 800, height: 480, templates: [{name: "trmnl", label: "Timeline"}, {name: "three_day", label: "3-Day"}, {name: "two_day", label: "2-Day"}, {name: "one_day", label: "1-Day"}], screenshotted: true, product_slug: "timeframe-7"},
     "reterminal_sticky" => {name: "reTerminal Sticky 3.97\"", template: "sticky_one_day", width: 800, height: 480, templates: [{name: "sticky_one_day", label: "1-Day Portrait"}], screenshotted: true},
-    "reterminal_e1003" => {name: "reTerminal E1003 10.3\"", template: "reterminal", width: 1414, height: 1872, templates: [{name: "reterminal", label: "Portrait"}, {name: "reterminal_landscape", label: "Landscape"}, {name: "two_day_landscape", label: "2-Day Landscape"}, {name: "year", label: "Year"}], screenshotted: true, product_slug: "timeframe-10"},
-    "trmnl_x" => {name: "TRMNL (X)", template: "reterminal", width: 1404, height: 1872, templates: [{name: "reterminal", label: "Portrait"}, {name: "reterminal_landscape", label: "Landscape"}, {name: "two_day_landscape", label: "2-Day Landscape"}, {name: "year", label: "Year"}], screenshotted: true},
+    "reterminal_e1003" => {name: "reTerminal E1003 10.3\"", template: "reterminal", width: 1414, height: 1872, templates: [{name: "reterminal", label: "Portrait"}, {name: "week", label: "Week"}, {name: "reterminal_landscape", label: "Landscape"}, {name: "two_day_landscape", label: "2-Day Landscape"}, {name: "year", label: "Year"}], screenshotted: true, product_slug: "timeframe-10"},
+    "trmnl_x" => {name: "TRMNL (X)", template: "reterminal", width: 1404, height: 1872, templates: [{name: "reterminal", label: "Portrait"}, {name: "week", label: "Week"}, {name: "reterminal_landscape", label: "Landscape"}, {name: "two_day_landscape", label: "2-Day Landscape"}, {name: "year", label: "Year"}], screenshotted: true},
     # Watch-only app paired through timeframe.app. Gets the Mira Pro content as
     # JSON (see WatchContentSerializer); never purchasable or billed. Sized to
     # the Apple Watch Ultra screen in pixels (211x257 pt at 2x).
@@ -378,6 +378,8 @@ class Device < ActiveRecord::Base
   # rather than new columns: losing them only means showing the main page and
   # capturing the Year page again.
 
+  WEEK_TEMPLATE = "week"
+  WEEK_DAYS = 7
   YEAR_TEMPLATE = "year"
   YEAR_PAGE = 1
   YEAR_PAGE_MODELS = %w[trmnl_x reterminal_e1003].freeze
@@ -654,7 +656,7 @@ class Device < ActiveRecord::Base
   end
 
   HIDE_CURRENT_DAY_DEFAULT_TIME = "18:00"
-  HIDE_CURRENT_DAY_TEMPLATES = %w[trmnl three_day thirteen mira boox_mira reterminal reterminal_landscape].freeze
+  HIDE_CURRENT_DAY_TEMPLATES = %w[trmnl three_day thirteen mira boox_mira reterminal reterminal_landscape week].freeze
 
   def hide_current_day_supported?
     HIDE_CURRENT_DAY_TEMPLATES.include?(active_template)
@@ -700,6 +702,7 @@ class Device < ActiveRecord::Base
   def content_args(timezone: nil, current_time: nil, template: active_template)
     return year_content_args(current_time: current_time) if template == YEAR_TEMPLATE
 
+    week = active_template == WEEK_TEMPLATE
     compact_view = %w[three_day two_day two_day_landscape one_day sticky_one_day].include?(active_template)
     two_day = two_day_template?
     one_day = %w[one_day sticky_one_day].include?(active_template)
@@ -707,6 +710,9 @@ class Device < ActiveRecord::Base
     include_ranged_weather_events = !one_day
     include_temperature_events = if two_day || one_day
       true
+    elsif week
+      # Week draws the hourly temperatures as a curve instead of listing them.
+      false
     else
       weather_event_enabled?("show_temperature_events")
     end
@@ -740,6 +746,8 @@ class Device < ActiveRecord::Base
         1
       elsif three_day
         3
+      elsif week
+        WEEK_DAYS
       end
     args = {
       days:
@@ -753,6 +761,8 @@ class Device < ActiveRecord::Base
           12
         elsif three_day
           (hide_today_enabled ? 4 : 3)
+        elsif week
+          (hide_today_enabled ? WEEK_DAYS + 1 : WEEK_DAYS)
         else
           (compact_view ? 3 : 5)
         end,
@@ -775,6 +785,7 @@ class Device < ActiveRecord::Base
       event_filters: calendar_event_filters,
       day_groups_limit: day_groups_limit
     }
+    args[:temperature_curve] = true if week && configuration&.dig("show_temperature_curve") != "false"
     args[:current_time] = current_time if current_time
     args
   end
@@ -962,7 +973,7 @@ class Device < ActiveRecord::Base
   # capture_ms is the headless browser screenshot (only when it did change).
   def log_screenshot_timing(result, page:, duration_ms:, render_ms: nil, capture_ms: nil, forced: nil, stage: nil, error: nil)
     fields = {device: id, page: page, result: result, duration_ms: duration_ms,
-              render_ms: render_ms, capture_ms: capture_ms, forced: (forced || nil), stage: stage}.compact
+              render_ms: render_ms, capture_ms: capture_ms, forced: forced || nil, stage: stage}.compact
     line = "[Screenshot] " + fields.map { |key, value| "#{key}=#{value}" }.join(" ")
     line += " error=#{error.class}: #{error.message}" if error
     error ? Rails.logger.warn(line) : Rails.logger.info(line)

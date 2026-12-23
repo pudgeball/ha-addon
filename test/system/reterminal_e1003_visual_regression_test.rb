@@ -45,6 +45,32 @@ class ReterminalE1003VisualRegressionTest < ApplicationSystemTestCase
     assert_visual_match "reterminal_e1003_landscape"
   end
 
+  # Checked by its measurements rather than a baseline image: no day may overflow
+  # the panel, and events that don't fit must be counted.
+  test "fits a week on the reTerminal E1003 and counts the events it leaves out" do
+    device = create_device("week", "week")
+
+    page.current_window.resize_to(1414, 1872)
+    visit_preview(device)
+
+    assert_selector ".wk-day", count: 7
+    assert_selector ".wk-curve", count: 7
+    assert_text "Vacation"
+    assert_no_selector ".wk-more"
+    assert page.evaluate_script(WEEK_FITS)
+
+    page.current_window.resize_to(1414, 1640)
+    assert_selector ".wk-more", text: /\+\d+ more/
+    assert page.evaluate_script(WEEK_FITS)
+  end
+
+  WEEK_FITS = <<~JS
+    (function() {
+      var days = document.querySelector('.wk-days');
+      return days.scrollHeight <= days.clientHeight;
+    })()
+  JS
+
   test "renders the two-day layout in landscape" do
     device = create_device("two_day_landscape", "two_day_landscape")
 

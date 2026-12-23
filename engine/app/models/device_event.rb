@@ -4,8 +4,9 @@ class DeviceEvent
   # characters (zero-width joiners and the like). Letters, digits and the
   # combining marks that build accents in any script stay, so "Pokémon" and
   # "渋谷" survive. Emoji variation selectors are combining marks too, so they
-  # are named first to go with the emoji they follow.
-  SUMMARY_STRIP_PATTERN = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]|[^\p{L}\p{Mn}\p{Mc}\p{N}.\-" _°\/\\&:+,?()<>'@#%\u2019]/
+  # are named first to go with the emoji they follow. The right arrow stays for
+  # flights ("SFO→YVR").
+  SUMMARY_STRIP_PATTERN = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]|[^\p{L}\p{Mn}\p{Mc}\p{N}.\-" _°\/\\&:+,?()<>'@#%\u2019\u2192]/
 
   attr_reader :id, :starts_at, :ends_at, :multi_day, :location, :icon_rotation, :attachment_image, :precip, :wind_gust, :entity_id, :ical_uid
   attr_accessor :icon
@@ -160,6 +161,11 @@ class DeviceEvent
 
   def weather_ranged?
     @weather_ranged_flag
+  end
+
+  # "precip" or "wind" for a forecast period of rain, snow or gusts, else nil.
+  def forecast_period
+    id.to_s[/_(precip|wind)/, 1] if weather_ranged?
   end
 
   def air_quality?
@@ -331,6 +337,7 @@ class DeviceEvent
       full_start_time: full_start_time,
       weather_ranged: weather_ranged?,
       weather: weather?,
+      forecast_period: forecast_period,
       attachment_image: attachment_image,
       timeframe_icon: @timeframe_icon,
       auto_icon_titles: [@summary, @base_summary].compact.uniq,

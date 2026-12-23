@@ -5,7 +5,7 @@ class DemoDeviceContent
     include_weather_alerts: true, excluded_weather_alert_types: [], include_air_quality: true, include_temperature: true, temperature_hours: nil,
     use_day_names: false, include_daily_weather: true, weather_row: false, start_time_only: false,
     always_show_today: false, hide_today_after_minutes: 1200, start_offset: 0, clothing_forecast: false, auto_icons: false, event_filters: {},
-    fill_hourly_weather: false, wind_gust_threshold_mph: 20.0, battery_level: nil, charging: false, day_groups_limit: nil, include_minutely: true, year_events: false)
+    fill_hourly_weather: false, wind_gust_threshold_mph: 20.0, battery_level: nil, charging: false, day_groups_limit: nil, include_minutely: true, year_events: false, temperature_curve: false)
     current_time ||= Time.now.utc.in_time_zone(timezone)
 
     out = {}
@@ -69,7 +69,7 @@ class DemoDeviceContent
     out[:day_groups] = build_day_groups(current_time, timezone, days: days, include_wind: include_wind,
       include_temperature: include_temperature, temperature_hours: temperature_hours, use_day_names: use_day_names, weather_row: weather_row,
       start_offset: start_offset, clothing_forecast: clothing_forecast, fill_hourly_weather: fill_hourly_weather,
-      always_show_today: always_show_today, hide_today_after_minutes: hide_today_after_minutes)
+      always_show_today: always_show_today, hide_today_after_minutes: hide_today_after_minutes, temperature_curve: temperature_curve)
     out[:day_groups] = out[:day_groups].first(day_groups_limit) if day_groups_limit
 
     if event_filters.present?
@@ -159,7 +159,7 @@ class DemoDeviceContent
     }
   end
 
-  def build_day_groups(current_time, timezone, days: 5, include_wind: true, include_temperature: true, temperature_hours: nil, use_day_names: false, weather_row: false, start_offset: 0, clothing_forecast: false, fill_hourly_weather: false, always_show_today: false, hide_today_after_minutes: 1200)
+  def build_day_groups(current_time, timezone, days: 5, include_wind: true, include_temperature: true, temperature_hours: nil, use_day_names: false, weather_row: false, start_offset: 0, clothing_forecast: false, fill_hourly_weather: false, always_show_today: false, hide_today_after_minutes: 1200, temperature_curve: false)
     today = current_time.to_date
     tz = ActiveSupport::TimeZone[timezone]
     vacation = DeviceEvent.new(
@@ -227,7 +227,7 @@ class DemoDeviceContent
           end
       end
 
-      {
+      day = {
         day_name: day_name,
         date: date.to_date,
         show_daily: show_daily,
@@ -236,6 +236,8 @@ class DemoDeviceContent
         weather_row: weather_row_data,
         clothing: clothing_data
       }
+      day[:temperatures] = CalendarFeed.temperatures(fill_hourly_weather_events(events[:periodic], date, timezone)) if temperature_curve
+      day
     end.compact
   end
 
@@ -414,6 +416,7 @@ class DemoDeviceContent
 
       if include_wind
         periodic << DeviceEvent.new(
+          id: "#{date.change(hour: 15).to_i}_ha_wind",
           starts_at: date.change(hour: 15),
           ends_at: date.change(hour: 19),
           summary: "Gusts up to 25mph",

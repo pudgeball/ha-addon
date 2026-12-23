@@ -81,6 +81,16 @@ class DeviceSettingsOptionsTest < ActiveSupport::TestCase
     assert_equal keys_for("one_day"), keys_for("sticky_one_day")
   end
 
+  def test_week_options
+    assert_equal(
+      %w[show_current_day only_show_events_with_icons show_secondary_temperature show_temperature_curve show_precip_events
+        show_wind_events show_weather_alerts show_air_quality_events auto_assign_icons hide_current_day_enabled hide_current_day_time],
+      keys_for("week")
+    )
+    curve = DeviceSettingsOptions.call(Device.new(display_template: "week")).find { |o| o[:key] == "show_temperature_curve" }
+    assert curve[:default_on]
+  end
+
   def test_reterminal_options
     assert_equal(
       %w[show_current_day only_show_events_with_icons show_secondary_temperature show_temperature_events show_precip_events

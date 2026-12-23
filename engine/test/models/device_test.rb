@@ -486,14 +486,34 @@ class DeviceTest < Minitest::Test
     device = Device.new(name: "test", model: "reterminal_e1003")
     labels = device.template_options.map { |t| t[:label] }
     names = device.template_options.map { |t| t[:name] }
-    assert_equal ["Portrait", "Landscape", "2-Day Landscape", "Year"], labels
-    assert_equal ["reterminal", "reterminal_landscape", "two_day_landscape", "year"], names
+    assert_equal ["Portrait", "Week", "Landscape", "2-Day Landscape", "Year"], labels
+    assert_equal ["reterminal", "week", "reterminal_landscape", "two_day_landscape", "year"], names
   end
 
   def test_trmnl_x_landscape_template_options
     device = Device.new(name: "test", model: "trmnl_x")
     labels = device.template_options.map { |t| t[:label] }
-    assert_equal ["Portrait", "Landscape", "2-Day Landscape", "Year"], labels
+    assert_equal ["Portrait", "Week", "Landscape", "2-Day Landscape", "Year"], labels
+  end
+
+  # --- Week ---
+
+  def test_week_content_args
+    device = Device.new(name: "test", model: "trmnl_x", display_template: "week")
+    args = device.content_args
+    assert_equal 8, args[:days]
+    assert_equal 7, args[:day_groups_limit]
+    assert_equal false, args[:include_temperature]
+    assert_equal true, args[:temperature_curve]
+  end
+
+  def test_week_content_args_with_options_off
+    device = Device.new(name: "test", model: "trmnl_x", display_template: "week",
+      configuration: {"hide_current_day_enabled" => "false", "show_temperature_curve" => "false"})
+    args = device.content_args
+    assert_equal 7, args[:days]
+    refute args.key?(:temperature_curve)
+    refute Device.new(name: "test", model: "trmnl_x").content_args.key?(:temperature_curve)
   end
 
   # --- Year page ---
