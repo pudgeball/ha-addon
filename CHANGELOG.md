@@ -4,6 +4,9 @@
 - In the Portrait week, each day's events start at the top, level with the day's name, instead of being centered in the day
 - Its small text, lines and temperature curve are darker, because light grays were too faint on the display
 
+### Fixed
+- A clear day gets a sun in its daily forecast instead of a moon, which some weather services report for the whole day
+
 ## [2.26.0] - 2026-12-23
 
 ### Changed
