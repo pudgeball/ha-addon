@@ -378,6 +378,7 @@ class Device < ActiveRecord::Base
   # rather than new columns: losing them only means showing the main page and
   # capturing the Year page again.
 
+  WEEK_DAYS = 7
   YEAR_TEMPLATE = "year"
   YEAR_PAGE = 1
   YEAR_PAGE_MODELS = %w[trmnl_x reterminal_e1003].freeze
@@ -700,6 +701,8 @@ class Device < ActiveRecord::Base
   def content_args(timezone: nil, current_time: nil, template: active_template)
     return year_content_args(current_time: current_time) if template == YEAR_TEMPLATE
 
+    # Portrait on the 10" displays shows a week; its landscape variant is a timeline.
+    week = active_template == "reterminal"
     compact_view = %w[three_day two_day two_day_landscape one_day sticky_one_day].include?(active_template)
     two_day = two_day_template?
     one_day = %w[one_day sticky_one_day].include?(active_template)
@@ -707,6 +710,9 @@ class Device < ActiveRecord::Base
     include_ranged_weather_events = !one_day
     include_temperature_events = if two_day || one_day
       true
+    elsif week
+      # Week draws the hourly temperatures as a curve instead of listing them.
+      false
     else
       weather_event_enabled?("show_temperature_events")
     end
@@ -740,6 +746,8 @@ class Device < ActiveRecord::Base
         1
       elsif three_day
         3
+      elsif week
+        WEEK_DAYS
       end
     args = {
       days:
@@ -749,10 +757,12 @@ class Device < ActiveRecord::Base
           (hide_today_enabled ? 2 : 1)
         elsif active_template == "trmnl"
           14
-        elsif active_template == "reterminal" || active_template == "reterminal_landscape"
+        elsif active_template == "reterminal_landscape"
           12
         elsif three_day
           (hide_today_enabled ? 4 : 3)
+        elsif week
+          (hide_today_enabled ? WEEK_DAYS + 1 : WEEK_DAYS)
         else
           (compact_view ? 3 : 5)
         end,
@@ -775,6 +785,7 @@ class Device < ActiveRecord::Base
       event_filters: calendar_event_filters,
       day_groups_limit: day_groups_limit
     }
+    args[:temperature_curve] = true if week && configuration&.dig("show_temperature_curve") != "false"
     args[:current_time] = current_time if current_time
     args
   end
@@ -962,7 +973,7 @@ class Device < ActiveRecord::Base
   # capture_ms is the headless browser screenshot (only when it did change).
   def log_screenshot_timing(result, page:, duration_ms:, render_ms: nil, capture_ms: nil, forced: nil, stage: nil, error: nil)
     fields = {device: id, page: page, result: result, duration_ms: duration_ms,
-              render_ms: render_ms, capture_ms: capture_ms, forced: (forced || nil), stage: stage}.compact
+              render_ms: render_ms, capture_ms: capture_ms, forced: forced || nil, stage: stage}.compact
     line = "[Screenshot] " + fields.map { |key, value| "#{key}=#{value}" }.join(" ")
     line += " error=#{error.class}: #{error.message}" if error
     error ? Rails.logger.warn(line) : Rails.logger.info(line)

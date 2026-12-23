@@ -44,6 +44,10 @@ class DeviceSettingsOptions
   HOURLY_CONDITIONS_DESCRIPTION =
     "Adds hour-by-hour temperature and conditions to the timeline."
 
+  TEMPERATURE_CURVE_DESCRIPTION =
+    "Draws each day's hourly temperatures as a curve under the day's name, " \
+    "with the hours it will rain or snow marked below it."
+
   PRECIP_EVENTS_DESCRIPTION =
     "Shows periods when rain or snow is expected."
 
@@ -155,7 +159,9 @@ class DeviceSettingsOptions
 
   def weather_options
     switch("show_secondary_temperature", "Show both °F and °C", default_on: false, description: SECONDARY_TEMPERATURE_DESCRIPTION)
-    if !one_day? && !two_day?
+    if template == "reterminal"
+      switch("show_temperature_curve", "Temperature curve", default_on: true, description: TEMPERATURE_CURVE_DESCRIPTION)
+    elsif !one_day? && !two_day?
       switch("show_temperature_events", "Hourly conditions", default_on: true, description: HOURLY_CONDITIONS_DESCRIPTION)
     end
     unless one_day?

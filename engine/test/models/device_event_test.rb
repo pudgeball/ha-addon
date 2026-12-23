@@ -297,6 +297,22 @@ class DeviceEventTest < Minitest::Test
     assert_equal("foo bar / \\ ° - _ & : + , ()@ <> '’#", event.summary)
   end
 
+  def test_keeps_arrows_in_flight_names
+    event = DeviceEvent.new(starts_at: 0, ends_at: 3600, summary: "✈ SFO→YVR")
+    assert_equal "SFO→YVR", event.summary
+  end
+
+  def test_forecast_period
+    {"1_ha_precip" => "precip", "1_ha_wind" => "wind", "1_alert" => nil, "plain" => nil}.each do |id, expected|
+      event = DeviceEvent.new(id: id, starts_at: 0, ends_at: 3600, summary: "Forecast")
+      if expected
+        assert_equal expected, event.as_json[:forecast_period]
+      else
+        assert_nil event.as_json[:forecast_period]
+      end
+    end
+  end
+
   def test_strips_non_ascii
     event = DeviceEvent.new(starts_at: "2023-11-01", ends_at: "2023-11-08", summary: " ‍ meeting")
 

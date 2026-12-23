@@ -16,7 +16,7 @@ class DevicesController < ApplicationController
     "two_day_landscape" => "Devices::TwoDayLandscapeComponent",
     "one_day" => "Devices::OneDayComponent",
     "sticky_one_day" => "Devices::StickyOneDayComponent",
-    "reterminal" => "Devices::ReterminalComponent",
+    "reterminal" => "Devices::WeekComponent",
     "reterminal_landscape" => "Devices::ReterminalLandscapeComponent",
     "year" => "Devices::YearComponent",
     "boox_mira" => "Devices::BooxMiraComponent",

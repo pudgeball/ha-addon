@@ -83,12 +83,14 @@ class DeviceSettingsOptionsTest < ActiveSupport::TestCase
 
   def test_reterminal_options
     assert_equal(
-      %w[show_current_day only_show_events_with_icons show_secondary_temperature show_temperature_events show_precip_events
+      %w[show_current_day only_show_events_with_icons show_secondary_temperature show_temperature_curve show_precip_events
         show_wind_events show_weather_alerts show_air_quality_events auto_assign_icons hide_current_day_enabled hide_current_day_time],
       keys_for("reterminal")
     )
     show_current_day = DeviceSettingsOptions.call(Device.new(display_template: "reterminal")).find { |o| o[:key] == "show_current_day" }
     assert show_current_day[:default_on]
+    curve = DeviceSettingsOptions.call(Device.new(display_template: "reterminal")).find { |o| o[:key] == "show_temperature_curve" }
+    assert curve[:default_on]
   end
 
   def test_reterminal_landscape_has_clothing_forecast_like_trmnl
@@ -96,6 +98,8 @@ class DeviceSettingsOptionsTest < ActiveSupport::TestCase
     assert_includes keys, "clothing_forecast"
     assert_includes keys, "only_show_events_with_icons"
     refute_includes keys, "show_current_day"
+    assert_includes keys, "show_temperature_events"
+    refute_includes keys, "show_temperature_curve"
   end
 
   def test_thirteen_options

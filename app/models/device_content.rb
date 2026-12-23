@@ -26,7 +26,8 @@ class DeviceContent
     wind_gust_threshold_mph: 20.0,
     day_groups_limit: nil,
     include_minutely: true,
-    year_events: false
+    year_events: false,
+    temperature_curve: false
   )
     home_assistant_api ||= HomeAssistantApi.new(wind_gust_threshold_mph: wind_gust_threshold_mph, account: device&.location&.account)
     current_time ||= Time.now.utc.in_time_zone(home_assistant_api.time_zone)
@@ -63,7 +64,7 @@ class DeviceContent
     end
 
     if home_assistant_api.weather_healthy?
-      raw_events << home_assistant_api.hourly_calendar_events if include_temperature || clothing_forecast
+      raw_events << home_assistant_api.hourly_calendar_events if include_temperature || clothing_forecast || temperature_curve
       raw_events << home_assistant_api.daily_calendar_events if include_daily_weather
       raw_events << home_assistant_api.precip_calendar_events if include_precip
       raw_events << home_assistant_api.wind_calendar_events if include_wind
@@ -201,7 +202,7 @@ class DeviceContent
             end
         end
 
-        {
+        day = {
           day_name: day_name,
           date: date.to_date,
           show_daily: show_daily,
@@ -210,6 +211,13 @@ class DeviceContent
           weather_row: weather_row_data,
           clothing: clothing_data
         }
+        if temperature_curve
+          # The whole day's hours, since the events above start from now on Today.
+          day[:temperatures] = CalendarFeed.temperatures(
+            calendar_feed.events_for(date.beginning_of_day.utc, date.end_of_day.utc, raw_events.flatten)[:periodic]
+          )
+        end
+        day
       end.compact
 
     out[:day_groups] = out[:day_groups].first(day_groups_limit) if day_groups_limit
