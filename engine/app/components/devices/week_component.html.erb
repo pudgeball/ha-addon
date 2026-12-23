@@ -22,23 +22,20 @@
   #week-view .wk-bar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   #week-view .wk-bar-until { flex: none; padding-left: 8px; font-size: 24px; }
 
-  #week-view .wk-hours { position: relative; flex: none; width: 400px; height: 34px; }
-  #week-view .wk-hours span { position: absolute; transform: translateX(-50%); font-size: 25px; line-height: 36px; }
-
   /* Days share the height equally, and a busy day takes more. */
   #week-view .wk-days { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
   #week-view .wk-day { flex: 1 1 0; min-height: min-content; display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 50px;
-                       align-items: start; padding: 6px 0; border-bottom: 2px solid #999; }
+                       align-items: start; padding: 18px 0 6px; border-bottom: 2px solid #999; }
   #week-view .wk-day:last-child { border-bottom: none; }
   #week-view .wk-name { display: flex; justify-content: space-between; align-items: center; font-size: 50px; font-weight: 700; line-height: 52px; }
-  #week-view .wk-weather { display: flex; align-items: center; height: 40px; font-size: 33px; line-height: 38px; white-space: nowrap; }
+  #week-view .wk-weather { display: flex; align-items: center; height: 40px; margin-top: 10px; font-size: 33px; line-height: 38px; white-space: nowrap; }
   #week-view .wk-weather > i { font-size: 42px; margin-right: 8px; }
   #week-view .wk-high { font-weight: 700; }
   /* Small gray text is too faint on these panels, so the second unit is black. */
   #week-view .wk-high span, #week-view .wk-low span { font-weight: 400 !important; color: #000 !important; }
   #week-view .wk-note { display: flex; align-items: center; margin-left: auto; font-size: 29px; font-weight: 700; line-height: 38px; white-space: nowrap; }
   #week-view .wk-note i { font-size: 28px; margin-right: 4px; }
-  #week-view .wk-curve { display: block; }
+  #week-view .wk-curve { display: block; overflow: visible; margin-top: -4px; }
 
   #week-view .wk-events { display: grid; grid-template-columns: 56px minmax(214px, auto) minmax(0, 1fr); align-items: center;
                           font-size: 39px; line-height: 50px; }
@@ -53,9 +50,9 @@
   #week-view .wk-more { grid-column: 2 / 4; font-size: 30px; font-weight: 700; line-height: 40px; }
 
   /* For weeks with more events than fit; see the script below. */
-  #week-view .wk-tight .wk-day { padding: 2px 0; }
+  #week-view .wk-tight .wk-day { padding: 10px 0 2px; }
   #week-view .wk-tight .wk-name { font-size: 44px; line-height: 44px; }
-  #week-view .wk-tight .wk-weather { height: 36px; }
+  #week-view .wk-tight .wk-weather { height: 36px; margin-top: 4px; }
   #week-view .wk-tight .wk-curve { margin-top: -4px; }
   #week-view .wk-tighter .wk-events { font-size: 35px; line-height: 43px; }
 </style>
@@ -90,12 +87,6 @@
     </div>
   <% end %>
 
-  <% if curves? %>
-    <div class="wk-hours">
-      <% Devices::WeekComponent::CURVE_LABELS.each do |hour, label| %><span style="left: <%= curve_x(hour).round %>px;"><%= label %></span><% end %>
-    </div>
-  <% end %>
-
   <div class="wk-days">
     <% days.each do |day| %>
       <div class="wk-day">
@@ -125,8 +116,8 @@
               <path d="<%= path %> L<%= points.last.first.round(1) %>,<%= baseline %> L<%= points.first.first.round(1) %>,<%= baseline %>Z" fill="#bbb"/>
               <path d="<%= path %>" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
               <line x1="<%= curve_x(6) %>" x2="<%= curve_x(24) %>" y1="<%= baseline %>" y2="<%= baseline %>" stroke="#000" stroke-width="2"/>
-              <% Devices::WeekComponent::CURVE_LABELS.each_key do |hour| %>
-                <line x1="<%= curve_x(hour).round(1) %>" x2="<%= curve_x(hour).round(1) %>" y1="<%= baseline %>" y2="<%= baseline + 7 %>" stroke="#000" stroke-width="2"/>
+              <% Devices::WeekComponent::CURVE_TICKS.each do |hour| %>
+                <line class="wk-tick" x1="<%= curve_x(hour).round(1) %>" x2="<%= curve_x(hour).round(1) %>" y1="<%= baseline %>" y2="<%= baseline + 7 %>" stroke="#000" stroke-width="2"/>
               <% end %>
               <% precipitation_marks(day).each do |mark| %>
                 <% if mark[:snow] %>

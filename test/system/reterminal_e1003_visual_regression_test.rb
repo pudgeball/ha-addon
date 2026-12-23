@@ -52,7 +52,7 @@ class ReterminalE1003VisualRegressionTest < ApplicationSystemTestCase
       Array.from(document.querySelectorAll('.wk-day')).every(function(day) {
         var name = day.querySelector('.wk-name').getBoundingClientRect();
         var events = day.querySelector('.wk-events').getBoundingClientRect();
-        return Math.abs(name.top - events.top) <= 1 && name.top - day.getBoundingClientRect().top <= 10;
+        return Math.abs(name.top - events.top) <= 1 && name.top - day.getBoundingClientRect().top <= 20;
       })
     JS
 
