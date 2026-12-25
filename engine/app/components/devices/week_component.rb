@@ -6,6 +6,7 @@
 # the right.
 class Devices::WeekComponent < ViewComponent::Base
   include Devices::TemperatureDisplay
+  include Devices::FullMoonIcon
 
   MULTI_DAY_SECONDS = 25.hours.to_i
 
@@ -102,6 +103,11 @@ class Devices::WeekComponent < ViewComponent::Base
 
     strongest = periods.max_by { |event| event[:summary][/\d+/].to_i }
     {icon: strongest[:icon_class], style: strongest[:icon_style], label: strongest[:summary][/\d+\S*/]}
+  end
+
+  def full_moon?(day)
+    @full_moons ||= FullMoon.dates(days.first[:date], days.last[:date], @view_object[:current_time].time_zone)
+    @full_moons.include?(day[:date])
   end
 
   # The curve's points for a day, or nil when its hourly forecast is missing

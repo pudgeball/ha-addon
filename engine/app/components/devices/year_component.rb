@@ -6,12 +6,19 @@
 # the screenshot browser runs it before capturing. The output only depends on
 # the date and the events, so the content hash only changes when they do.
 class Devices::YearComponent < ViewComponent::Base
+  include Devices::FullMoonIcon
+
   def initialize(view_object:)
     @view_object = view_object
   end
 
   def today
     @view_object[:current_time].to_date
+  end
+
+  def full_moons_json
+    first = today.beginning_of_month
+    FullMoon.dates(first, (first + 11.months).end_of_month, @view_object[:current_time].time_zone).to_json
   end
 
   def events_json
