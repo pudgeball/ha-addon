@@ -133,6 +133,39 @@ class WeekComponentTest < ActiveSupport::TestCase
     assert_equal ["26.0"], heights
   end
 
+  test "marks the day of a full moon beside its name" do
+    page = render_full_moon_week
+
+    assert_equal 1, page.css(".full-moon").length
+    assert_equal "Full moon", days(page)[0].at_css(".wk-name svg.full-moon")["aria-label"]
+    assert_equal "Sunday", days(page)[0].at_css(".wk-name").text.squish
+    assert_empty days(page)[0].css(".wk-weather, .wk-note")
+  end
+
+  test "the wind joins the weather on the day of a full moon, after any rain" do
+    windy = wind(-1, 9, 12, 45)
+    showers = rain(-1, 14, 21)
+    notes = ->(content) { days(render_full_moon_week(0 => content))[0].css(".wk-weather .wk-note").map { |note| note.text.squish } }
+
+    assert_equal ["45mph"], notes.call(daily: [weather], periodic: [windy])
+    assert_equal ["2–9p", "45mph"], notes.call(daily: [weather], periodic: [showers, windy])
+    assert_equal ["2–9p"], notes.call(daily: [weather], periodic: [showers])
+    # Without a forecast for the day, the wind is still shown.
+    assert_equal ["45mph"], notes.call(periodic: [windy])
+
+    day = days(render_full_moon_week(0 => {daily: [weather], periodic: [windy]}))[0]
+    assert_equal "72° / 50°", day.at_css(".wk-temperatures").text.gsub(/[[:space:]]+/, " ").strip
+    assert_equal "72°", days(render_full_moon_week(0 => {daily: [weather(summary: "72°")], periodic: [windy]}))[0].at_css(".wk-temperatures").text.squish
+  end
+
+  test "other days keep the wind beside their name" do
+    page = render_full_moon_week(1 => {daily: [weather], periodic: [wind(0, 9, 12, 45)]})
+
+    assert_equal "45mph", days(page)[1].at_css(".wk-name .wk-note").text.squish
+    assert_empty days(page)[1].css(".wk-weather .wk-note")
+    assert_empty render_week.css(".full-moon, .wk-moon, .wk-with-wind")
+  end
+
   test "only shows events with icons when asked, and keeps alerts" do
     page = render_week(
       0 => {periodic: [
@@ -180,6 +213,15 @@ class WeekComponentTest < ActiveSupport::TestCase
       top_left: [], top_right: [], weather_status: [],
       day_groups: groups, configuration: configuration
     }.merge(view))
+  end
+
+  # The same week starting a day earlier, on Sunday, which had a full moon.
+  def render_full_moon_week(**content)
+    groups = (0..6).map do |i|
+      date = MONDAY - 1 + i
+      {day_name: date.strftime("%A"), date: date, daily: [], periodic: []}.merge(content.fetch(i, {}))
+    end
+    render_week(view: {day_groups: groups})
   end
 
   def render_page(view_object)

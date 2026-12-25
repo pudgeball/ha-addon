@@ -36,14 +36,18 @@
   #year-view .yv-past { position: absolute; top: 0; bottom: 0; left: 0; z-index: 1;
                         background: repeating-linear-gradient(135deg, #fff 0 7px, #aaa 7px 10px); }
 
-  #year-view .yv-bars { position: absolute; left: 0; right: 0; top: 3px; bottom: 3px; z-index: 2; }
+  #year-view .yv-bars { position: absolute; left: 0; right: 0; top: 3px; bottom: 31px; z-index: 2; }
+  /* Full moons have the bottom of every month to themselves, below the events. */
+  #year-view .full-moon { position: absolute; bottom: 3px; z-index: 4; }
+  /* Plain white behind today's full moon, which is hard to see among the polka dots. */
+  #year-view .yv-cell.yv-today.yv-moon-today { box-shadow: inset 0 -31px #fff; }
   #year-view .yv-bar { position: absolute; background: #000; color: #fff; border-radius: 7px; font-weight: 700;
                        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
   #year-view .yv-bar.yv-cont-l { border-top-left-radius: 0; border-bottom-left-radius: 0; }
   #year-view .yv-bar.yv-cont-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   #year-view .yv-bar.yv-single { background: #fff; color: #000; border: 3px solid #000; padding: 0; text-align: center; }
   #year-view .yv-label { position: absolute; font-weight: 700; white-space: nowrap; padding: 0 6px; }
-  #year-view .yv-error { position: absolute; left: 6px; bottom: 4px; z-index: 5; font-size: 16px; font-weight: 700; background: #fff; padding: 0 4px; }
+  #year-view .yv-error { position: absolute; left: 6px; top: 4px; z-index: 5; font-size: 16px; font-weight: 700; background: #fff; padding: 0 4px; }
   #year-view .yv-more { position: absolute; right: 2px; bottom: 2px; z-index: 4; font-size: 17px; font-weight: 700;
                         background: #fff; padding: 0 4px; border: 2px solid #000; border-radius: 4px; }
   /* In today's column the event bars are redrawn inverted and clipped to the column,
@@ -54,13 +58,14 @@
   #year-view .yv-inverted .yv-label { visibility: hidden; }
 </style>
 
-<div id="year-view" class="year-view-page" data-today="<%= today.iso8601 %>" data-events="<%= events_json %>"></div>
+<div id="year-view" class="year-view-page" data-today="<%= today.iso8601 %>" data-events="<%= events_json %>" data-full-moons="<%= full_moons_json %>"></div>
+<template id="year-full-moon"><%= full_moon_icon(28) %></template>
 
 <script>
   (function () {
     var root = document.getElementById("year-view");
     var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    var MAX_LANES = 3, MIN_LANE = 26, MAX_LANE = 42, MAX_FONT = 27, MIN_FONT = 17, GAP = 4;
+    var MAX_LANES = 3, MIN_LANE = 19, MAX_LANE = 42, MAX_FONT = 27, MIN_FONT = 17, GAP = 3;
 
     function parse(s) { var p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
     function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
@@ -78,6 +83,9 @@
     var events = JSON.parse(root.dataset.events).map(function (e) {
       return { title: e.title, s: parse(e.start), t: parse(e.end) };
     });
+    var fullMoons = JSON.parse(root.dataset.fullMoons).map(parse);
+    var moonIcon = document.getElementById("year-full-moon").content.querySelector("svg");
+    var MOON_SIZE = 28;
     // Lane each event got in the month just drawn, so a bar carried into the
     // next month keeps its place relative to the other carried-over bars.
     var lastLane = new Map();
@@ -117,13 +125,21 @@
         for (var day = 1; day <= 31; day++) {
           if (day > n) { cells.append(el("div", "yv-cell yv-none")); continue; }
           var date = new Date(y, m, day), wd = date.getDay();
-          cells.append(el("div", "yv-cell" + (wd === 0 || wd === 6 ? " yv-weekend" : "") + (+date === +today ? " yv-today" : "")));
+          cells.append(el("div", "yv-cell" + (wd === 0 || wd === 6 ? " yv-weekend" : "") + (+date === +today ? " yv-today" : "") +
+            (+date === +today && fullMoons.some(function (f) { return +f === +today; }) ? " yv-moon-today" : "")));
         }
         var bars = el("div", "yv-bars");
         days.append(cells, bars);
         row.append(label, days);
         grid.append(row);
-        rows.push({ y: y, m: m, n: n, days: days, bars: bars, label: label });
+        // Centered on the day, past the 2px line on its left.
+        var moons = fullMoons.filter(function (f) { return f.getFullYear() === y && f.getMonth() === m; }).map(function (f) {
+          var moon = moonIcon.cloneNode(true);
+          moon.style.left = "calc(100% * " + (f.getDate() - 0.5) + " / 31 + 1px - " + MOON_SIZE / 2 + "px)";
+          days.append(moon);
+          return f.getDate();
+        });
+        rows.push({ y: y, m: m, n: n, days: days, bars: bars, label: label, moons: moons });
       }
 
       // Phase 2: each month's events. A month that fails to lay out must not
@@ -222,7 +238,7 @@
         bar.style.top = top + "px";
         bar.style.height = laneH + "px";
         bar.style.lineHeight = (laneH - (single ? 6 : 0)) + "px";
-        bar.style.fontSize = (single ? Math.min(20, laneH - 10) : font) + "px";
+        bar.style.fontSize = (single ? Math.min(20, laneH - 4) : font) + "px";
         bar.textContent = single ? g.a : (mode === "beside" ? (g.contL ? "‹" : "") + (g.contR ? "›" : "") : text);
         bars.append(bar);
 
@@ -240,7 +256,15 @@
         }
       });
 
-      if (hidden) days.append(el("div", "yv-more", "+" + hidden + " more"));
+      if (hidden) {
+        var more = el("div", "yv-more", "+" + hidden + " more");
+        days.append(more);
+        // Beside a full moon at the end of the month instead of over it.
+        r.moons.forEach(function (d) {
+          var moonLeft = (d - 0.5) * colPx + 1 - MOON_SIZE / 2;
+          if (moonLeft + MOON_SIZE > W - 2 - more.offsetWidth) more.style.right = (W - moonLeft + 4) + "px";
+        });
+      }
 
       if (y === today.getFullYear() && m === today.getMonth()) {
         var d = today.getDate();
