@@ -1,3 +1,12 @@
+## [2.29.0] - 2026-12-24
+
+### Added
+- Full moons are marked on the Portrait and Year layouts: a small moon beside the day's name in the week, and at the bottom of the day's column in the year. The add-on works out the dates itself, in the display's time zone, so there is nothing to set up
+
+### Changed
+- On the day of a full moon in the Portrait week, the wind is shown with the day's weather instead of beside its name
+- The Year layout keeps the bottom of each month free for full moons, so its events sit a little higher, and are thinner in months with several at once. Three events at the same time still fit
+
 ## [2.26.1] - 2026-12-23
 
 ### Changed
