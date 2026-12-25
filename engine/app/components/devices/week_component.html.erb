@@ -28,6 +28,8 @@
                        align-items: start; padding: 18px 0 6px; border-bottom: 2px solid #999; }
   #week-view .wk-day:last-child { border-bottom: none; }
   #week-view .wk-name { display: flex; justify-content: space-between; align-items: center; font-size: 50px; font-weight: 700; line-height: 52px; }
+  #week-view .wk-moon { display: flex; align-items: center; }
+  #week-view .wk-moon svg { flex: none; margin-left: 16px; }
   #week-view .wk-weather { display: flex; align-items: center; height: 40px; margin-top: 10px; font-size: 33px; line-height: 38px; white-space: nowrap; }
   #week-view .wk-weather > i { font-size: 42px; margin-right: 8px; }
   #week-view .wk-high { font-weight: 700; }
@@ -35,6 +37,12 @@
   #week-view .wk-high span, #week-view .wk-low span { font-weight: 400 !important; color: #000 !important; }
   #week-view .wk-note { display: flex; align-items: center; margin-left: auto; font-size: 29px; font-weight: 700; line-height: 38px; white-space: nowrap; }
   #week-view .wk-note i { font-size: 28px; margin-right: 4px; }
+  /* A full moon takes the wind's place beside the day's name, so the wind joins
+     the weather, on a line of its own when there's no room left. */
+  #week-view .wk-weather.wk-with-wind { flex-wrap: wrap; column-gap: 20px; height: auto; min-height: 40px; }
+  #week-view .wk-tight .wk-weather.wk-with-wind { height: auto; min-height: 36px; }
+  #week-view .wk-temperatures { display: flex; align-items: center; }
+  #week-view .wk-temperatures > i { font-size: 42px; margin-right: 8px; }
   #week-view .wk-curve { display: block; overflow: visible; margin-top: -4px; }
 
   #week-view .wk-events { display: grid; grid-template-columns: 56px minmax(214px, auto) minmax(0, 1fr); align-items: center;
@@ -89,16 +97,35 @@
 
   <div class="wk-days">
     <% days.each do |day| %>
+      <% full_moon = full_moon?(day) %>
+      <% gusts = wind(day) %>
       <div class="wk-day">
         <div>
           <div class="wk-name">
-            <span><%= day[:day_name] %></span>
-            <% if (gusts = wind(day)) %>
+            <% if full_moon %>
+              <span class="wk-moon"><%= day[:day_name] %><%= full_moon_icon(44) %></span>
+            <% else %>
+              <span><%= day[:day_name] %></span>
+            <% end %>
+            <% if gusts && !full_moon %>
               <span class="wk-note"><i class="mdi mdi-<%= gusts[:icon] %>" style="<%= gusts[:style] %>"></i><%= gusts[:label] %></span>
             <% end %>
           </div>
           <% rain = precipitation(day) %>
-          <% if weather(day) || rain %>
+          <% if full_moon && gusts %>
+            <div class="wk-weather wk-with-wind">
+              <% if weather(day) %>
+                <% high, low = high_and_low(day) %>
+                <span class="wk-temperatures">
+                  <i class="mdi mdi-<%= weather(day)[:icon_class] %>"></i>
+                  <span class="wk-high"><%= temperature(high) %></span>
+                  <% if low %>&nbsp;/&nbsp;<span class="wk-low"><%= temperature(low) %></span><% end %>
+                </span>
+              <% end %>
+              <% if rain %><span class="wk-note"><i class="mdi mdi-<%= rain[:icon] %>"></i><%= rain[:label] %></span><% end %>
+              <span class="wk-note"><i class="mdi mdi-<%= gusts[:icon] %>" style="<%= gusts[:style] %>"></i><%= gusts[:label] %></span>
+            </div>
+          <% elsif weather(day) || rain %>
             <div class="wk-weather">
               <% if weather(day) %>
                 <% high, low = high_and_low(day) %>
