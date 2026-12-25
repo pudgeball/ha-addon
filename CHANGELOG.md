@@ -1,3 +1,8 @@
+## [2.30.0] - 2026-12-24
+
+### Added
+- Update a TRMNL X's firmware over WiFi, without a cable. Its settings page shows the installed and latest versions, with a button to update. The display installs the update the next time it checks in, then restarts. Nothing is updated unless you press the button, and the display needs at least 30% battery or to be charging
+
 ## [2.29.0] - 2026-12-24
 
 ### Added

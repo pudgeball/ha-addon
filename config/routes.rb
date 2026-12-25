@@ -38,6 +38,9 @@ Rails.application.routes.draw do
         post :regenerate_tokens, on: :member
         post :repair, on: :member
         post :client_log, on: :member
+        post :check_firmware, on: :member
+        post :update_firmware, on: :member
+        post :cancel_firmware_update, on: :member
       end
     end
   end
@@ -48,6 +51,9 @@ Rails.application.routes.draw do
 
   # Signed, expiring screenshot URLs for TRMNL devices
   get "signed_screenshot/:sgid", to: "signed_screenshots#show", as: :signed_screenshot
+
+  # Signed, expiring firmware file for a TRMNL X that was told to update
+  get "signed_firmware/:sgid", to: "signed_firmware#show", as: :signed_firmware
 
   mount GoodJob::Engine => "/good_job"
 

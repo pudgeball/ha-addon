@@ -309,6 +309,40 @@ class DevicesController < ApplicationController
     redirect_back fallback_location: root_path, notice: notice
   end
 
+  def check_firmware
+    device = @location.devices.find_by!(id: params[:id], model: "trmnl_x")
+    release = TrmnlXFirmware.check!
+    redirect_to firmware_settings_path(device), notice: "The latest firmware is #{release[:version]}."
+  rescue TrmnlXFirmware::Error => e
+    redirect_to firmware_settings_path(device), alert: "Couldn't check for firmware. #{e.message}."
+  end
+
+  # Downloads the latest firmware now, so a bad or missing file shows up here
+  # rather than at the display's next check-in.
+  def update_firmware
+    device = @location.devices.find_by!(id: params[:id], model: "trmnl_x")
+    release = TrmnlXFirmware.latest
+    unless release && !device.firmware_update_pending? && TrmnlXFirmware.older?(device.firmware_version, release[:version])
+      return redirect_to firmware_settings_path(device), alert: "There's no firmware update to start."
+    end
+
+    TrmnlXFirmware.download!(release)
+    device.request_firmware_update!(release[:version])
+    TrmnlXFirmware.delete_except(Device.where(firmware_update_status: %w[waiting sent]).pluck(:firmware_update_version))
+    redirect_to firmware_settings_path(device), notice: "The update to #{release[:version]} is ready."
+  rescue TrmnlXFirmware::Error => e
+    redirect_to firmware_settings_path(device), alert: "Couldn't start the update. #{e.message}."
+  end
+
+  def cancel_firmware_update
+    device = @location.devices.find_by!(id: params[:id], model: "trmnl_x")
+    if device.cancel_firmware_update!
+      redirect_to firmware_settings_path(device), notice: "Firmware update canceled."
+    else
+      redirect_to firmware_settings_path(device), alert: "The display already has the update."
+    end
+  end
+
   # Best-effort sink for client-side display diagnostics (tfMorph events, JS
   # errors) posted back from realtime device pages. In the cloud app the
   # Auditable concern persists each request (with its params) as an AuditLog
@@ -352,6 +386,10 @@ class DevicesController < ApplicationController
   end
 
   private
+
+  def firmware_settings_path(device)
+    settings_account_location_device_path(@account, @location, device, anchor: "firmware")
+  end
 
   def normalize_configuration_value(key, value, unit)
     return value unless key == "wind_gust_threshold_mph"
